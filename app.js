@@ -31,7 +31,7 @@ function renderLanguageFilter(){const select=$("language-filter");const current=
 function filteredMovies(){let list=[...state.movies];const language=$("language-filter").value;if(language!=="all")list=list.filter(m=>(m.language||"").trim()===language);const year=$("year-filter").value;if(year!=="all")list=list.filter(m=>m.release_date&&new Date(m.release_date+"T00:00:00").getFullYear()===Number(year));const rating=$("rating-filter").value;if(rating!=="all")list=list.filter(m=>(m.age_rating||"").toUpperCase()===rating);if(state.view==="movies")list=list.filter(m=>m.content_type==="movie");if(state.view==="series")list=list.filter(m=>m.content_type==="series");if(state.view==="shorts")list=list.filter(m=>m.content_type==="short");if(state.view==="anime")list=list.filter(m=>(m.genreNames||[]).includes("Anime"));if(state.view==="kids")list=list.filter(m=>(m.genreNames||[]).includes("Family"));if(state.view==="watchlist")list=list.filter(m=>state.watchlist.has(m.id));if(state.activeGenre!=="all")list=list.filter(m=>(m.genreNames||[]).includes(state.activeGenre));if(state.search){const q=state.search.toLowerCase();list=list.filter(m=>(m.title+" "+(m.synopsis||"")+" "+(m.genreNames||[]).join(" ")).toLowerCase().includes(q))}const sort=$("sort-select").value;if(sort==="title")list.sort((a,b)=>a.title.localeCompare(b.title));if(sort==="oldest")list.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));if(sort==="newest")list.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));return list}
 function renderMovies(){const list=filteredMovies(),grid=$("movie-grid");$("section-title").textContent=state.view==="watchlist"?"Your watchlist":state.view==="movies"?"Movies":state.view==="series"?"Series":state.view==="shorts"?"CineVerse Shorts":state.view==="anime"?"Anime universe":state.view==="kids"?"Kids & Family":state.search?"Search results":"Explore the universe";$("section-description").textContent=state.view==="watchlist"?"The stories you saved for later.":state.view==="shorts"?"Quick stories and vertical micro-shows.":state.view==="anime"?"Anime titles from your CineVerse library.":state.view==="kids"?"Family-friendly titles from your CineVerse library.":state.search?"Matching titles from the CineVerse catalog.":"A world of stories, all in one place.";grid.innerHTML=list.map((m,i)=>'<article class="movie-card" data-id="'+m.id+'" style="animation-delay:'+(i%10)*35+'ms"><div class="poster-wrap">'+(m.poster_url?'<img loading="lazy" src="'+esc(m.poster_url)+'" alt="'+esc(m.title)+' poster" onerror="this.style.display=\'none\'">':'<div class="poster-placeholder">CV</div>')+'<span class="movie-type">'+(m.content_type==="series"?"SERIES":m.content_type==="short"?"SHORT":"MOVIE")+'</span><div class="poster-overlay"><button class="quick-view" aria-label="View '+esc(m.title)+'">↗</button></div></div><div class="movie-info"><h3 class="movie-title">'+esc(m.title)+'</h3><div class="movie-sub"><span>'+esc(m.release_date?new Date(m.release_date+"T00:00:00").getFullYear():"New addition")+' · '+esc(m.language||"")+'</span><span>★ '+esc(m.age_rating||"")+'</span></div></div></article>').join("");$("catalog-status").textContent=list.length?list.length+" title"+(list.length===1?"":"s")+" to explore":state.view==="watchlist"&&!state.user?"Sign in to see your personal watchlist.":state.view==="watchlist"?"Your list is empty. Open a title and choose “Add to My List”.":state.movies.length?"No titles match these filters. Try another genre or search.":"Your CineVerse catalog is ready for its first titles. Sign in as the owner to publish movies and series.";grid.querySelectorAll(".movie-card").forEach(card=>card.addEventListener("click",()=>openDetails(card.dataset.id)))}
 function setView(view){
- if(["history","profiles","premium"].includes(view)&&!state.user){openModal("auth-modal");return}
+ if(["history","profiles","premium","for-you"].includes(view)&&!state.user){openModal("auth-modal");return}
  if(view==="studio"&&!state.isOwner){toast("Owner access required.");return}
  state.view=view;
  if(["movies","series","shorts","anime","kids","watchlist","categories"].includes(view)){state.activeGenre="all";renderGenreFilters();renderMovies()}
@@ -39,6 +39,7 @@ function setView(view){
  document.querySelectorAll("main > [data-page]").forEach(section=>{const active=section.dataset.page===page;section.classList.toggle("page-inactive",!active);if(active&&section.id!=="owner-panel"&&section.id!=="continue-section")section.hidden=false});
  document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  window.scrollTo({top:0,behavior:"smooth"});
+ if(view==="for-you")renderForYou();
  if(view==="profiles")renderProfiles();
  if(view==="history")renderPlaybackRails();
  if(view==="premium"&&state.user)loadSubscriptionStatus();
@@ -96,7 +97,23 @@ async function loadPlaybackData(){
   db.from("playback_progress").select("id,movie_id,episode_id,position_seconds,duration_seconds,updated_at").eq("user_id",state.user.id).eq("viewer_profile_id",state.currentProfile).order("updated_at",{ascending:false}).limit(20),
   db.from("watch_history").select("id,movie_id,episode_id,watched_at").eq("user_id",state.user.id).eq("viewer_profile_id",state.currentProfile).order("watched_at",{ascending:false}).limit(30)
  ]);
- state.progress=p.data||[];state.history=h.data||[];renderPlaybackRails();
+ state.progress=p.data||[];state.history=h.data||[];renderPlaybackRails();renderForYou();
+}
+function renderForYou(){
+ const grid=$("for-you-grid"),status=$("for-you-status");if(!grid||!status)return;
+ if(!state.user){status.textContent="Sign in to get recommendations based on your own viewing.";grid.innerHTML="";return}
+ const watched=new Set(state.history.map(x=>x.movie_id).filter(Boolean));
+ const saved=new Set(state.watchlist);
+ const genreScores=new Map();
+ const addTaste=(movie,weight)=>{(movie?.genreNames||[]).forEach(g=>genreScores.set(g,(genreScores.get(g)||0)+weight))};
+ state.history.forEach(row=>addTaste(state.movies.find(m=>m.id===row.movie_id),3));
+ state.progress.forEach(row=>addTaste(state.movies.find(m=>m.id===row.movie_id),2));
+ saved.forEach(id=>addTaste(state.movies.find(m=>m.id===id),2));
+ const candidates=state.movies.filter(m=>!watched.has(m.id)&&!saved.has(m.id));
+ const ranked=candidates.map(m=>{let score=(m.is_featured?1:0);(m.genreNames||[]).forEach(g=>score+=(genreScores.get(g)||0)*2);if(state.history.some(h=>{const seen=state.movies.find(x=>x.id===h.movie_id);return seen&&seen.language&&seen.language===m.language}))score+=1;if(state.history.length===0&&saved.size===0)score+=m.is_featured?4:0;return {movie:m,score}}).sort((a,b)=>b.score-a.score||new Date(b.movie.created_at)-new Date(a.movie.created_at)).slice(0,18).map(x=>x.movie);
+ status.textContent=ranked.length?(genreScores.size?"Picked from genres and languages you watch or save.":"A starter mix of featured and recently added titles. Your mix gets smarter as you watch and save."):"No new titles to recommend yet. Add more movies to CineVerse or explore your watchlist.";
+ grid.innerHTML=ranked.map((m,i)=>'<article class="movie-card" data-for-you-id="'+esc(m.id)+'" style="animation-delay:'+(i%10)*35+'ms"><div class="poster-wrap">'+(m.poster_url?'<img loading="lazy" src="'+esc(m.poster_url)+'" alt="'+esc(m.title)+' poster" onerror="this.style.display=\'none\'">':'<div class="poster-placeholder">CV</div>')+'<span class="movie-type">FOR YOU</span><div class="poster-overlay"><button class="quick-view" aria-label="View '+esc(m.title)+'">↗</button></div></div><div class="movie-info"><h3 class="movie-title">'+esc(m.title)+'</h3><div class="movie-sub"><span>'+esc(m.language||"")+'</span><span>'+esc((m.genreNames||[]).slice(0,2).join(" · "))+'</span></div></div></article>').join("");
+ grid.querySelectorAll("[data-for-you-id]").forEach(card=>card.addEventListener("click",()=>openDetails(card.dataset.forYouId)));
 }
 function renderPlaybackRails(){
  const cp=$("continue-grid"),hp=$("history-grid");
