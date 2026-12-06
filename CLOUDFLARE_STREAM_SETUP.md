@@ -47,6 +47,6 @@ Cloudflare Stream is usage-billed: storage is prepaid in $5 increments per 1,000
 
 - Direct creator TUS uploads are provisioned by the Edge Function. The Cloudflare API token is never returned to the browser.
 - Cloudflare video UIDs are stored in `movies.stream_uid` / `episodes.stream_uid`; status is stored in the corresponding `stream_status` field.
-- Every uploaded video is requested with signed-URL enforcement. Playback tokens expire after one hour.
+- Every uploaded video is requested with signed-URL enforcement. Playback tokens expire after six hours to support feature-length movies.
 - Public playback currently permits only published catalog items. Paid-plan entitlement checks are a separate step before CineVerse subscriptions go live.
 - The HTML5 player uses HLS via hls.js. Native HLS playback remains available where supported by the browser.
