@@ -15,3 +15,41 @@
 
 /* Header authentication action */
 .sign-in-link{display:inline-flex;align-items:center;justify-content:center;min-width:88px;height:40px;padding:0 17px;border:1px solid #ffffff28;border-radius:6px;background:#e50914;color:#fff;font-size:11px;font-weight:800;letter-spacing:.2px;cursor:pointer;transition:background .2s,transform .2s,border-color .2s}.sign-in-link:hover{background:#ff1824;border-color:#ff1824;transform:translateY(-1px)}.sign-in-link[hidden]{display:none}
+
+/* CineVerse OTT pages and profile editor */
+main>[data-page][hidden]{display:none!important}
+.navbar{position:sticky;top:0;z-index:40;backdrop-filter:blur(18px)}
+.owner-nav-link[hidden]{display:none}
+.profile-editor{margin:34px auto 24px;max-width:900px;padding:30px;border:1px solid #ffffff20;border-radius:20px;background:linear-gradient(145deg,#191b25,#101116)}
+.profile-editor-heading h2{margin:4px 0 20px}
+.avatar-picker{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:24px 0 30px}
+.avatar-option{width:76px;height:76px;border-radius:50%;border:2px solid #ffffff20;background:#252936;font-size:34px;cursor:pointer;transition:.2s}
+.avatar-option:hover{transform:scale(1.08);border-color:#e50914}
+.avatar-option.selected{border:3px solid #f4f6ff;box-shadow:0 0 0 4px #e5091466;transform:scale(1.12)}
+.profile-edit-form{display:grid;grid-template-columns:minmax(200px,1fr) auto;align-items:end;gap:16px;max-width:650px;margin:auto}
+.profile-edit-form label{display:grid;gap:8px;color:#c8cad4;font-size:13px}
+.profile-edit-form input:not([type=checkbox]){height:54px;padding:0 16px;border:1px solid #ffffff38;border-radius:9px;background:#0d0e13;color:#fff;font:inherit}
+.profile-edit-form .kids-toggle{display:flex;align-items:center;gap:8px;grid-column:1/-1}
+#profile-edit-status{grid-column:1/-1;color:#a8e8bd;min-height:20px;margin:0}
+.premium-intro{text-align:center;padding:42px 16px 30px}
+.premium-intro h1{font:800 clamp(32px,5vw,56px) Outfit,sans-serif;margin:10px 0}
+.premium-intro h1 em{color:#ed5264;font-style:normal}
+.premium-intro>p:last-child{color:#a6a8b6}
+.premium-plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:1180px;margin:0 auto 24px}
+.premium-plan{padding:28px;border:1px solid #ffffff22;border-radius:22px;background:linear-gradient(145deg,#151720,#0d0f15);display:flex;flex-direction:column;min-height:400px}
+.premium-plan.super-plan{background:linear-gradient(145deg,#0b2b61,#101a39);border-color:#4676c5;box-shadow:0 16px 50px #09245b55}
+.plan-label{font-size:11px;letter-spacing:1.4px;color:#f1b6c0;font-weight:800}
+.premium-plan h2{font:700 30px Outfit;margin:14px 0 5px}
+.premium-plan p{color:#b6bac9}
+.plan-price{font-size:20px;font-weight:800;margin:24px 0 10px}
+.premium-plan ul{padding-left:20px;color:#d5d7e1;line-height:2.2;margin-bottom:26px;flex:1}
+.premium-plan button{width:100%}
+.premium-disclaimer{text-align:center;color:#9699a7;font-size:12px;margin:20px auto 40px}
+.namaste-welcome{position:fixed;z-index:100;top:88px;right:24px;display:flex;align-items:center;gap:14px;padding:16px 22px;border:1px solid #ffffff2c;border-radius:16px;background:#171923ee;box-shadow:0 18px 55px #0009;opacity:0;transform:translateY(-14px);pointer-events:none;transition:.3s}
+.namaste-welcome.show{opacity:1;transform:translateY(0)}
+.namaste-icon{font-size:36px}
+.namaste-welcome small,.namaste-welcome b,.namaste-welcome em{display:block}
+.namaste-welcome small{font-size:9px;letter-spacing:1.4px;color:#f16b7b;font-weight:800}
+.namaste-welcome b{font:700 20px Outfit;margin:3px 0}
+.namaste-welcome em{font-size:11px;color:#a8abba;font-style:normal}
+@media(max-width:850px){.premium-plan-grid{grid-template-columns:1fr}.profile-edit-form{grid-template-columns:1fr}.avatar-option{width:62px;height:62px}.navbar{align-items:flex-start}.main-nav{overflow-x:auto;max-width:100%}}
