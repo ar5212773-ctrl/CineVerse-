@@ -151,7 +151,29 @@ function renderPlaybackRails(){
  document.querySelectorAll("[data-resume]").forEach(el=>el.addEventListener("click",()=>{const m=state.movies.find(x=>x.id===el.dataset.resume);if(m)startMovie(m,true)}));
 }
 let progressTimer=null,activePlayback=null,activeHls=null;
-function attachStream(url,type){const video=$("cine-player");if(activeHls){activeHls.destroy();activeHls=null}video.pause();video.removeAttribute("src");video.load();if(type==="hls"&&window.Hls&&Hls.isSupported()){activeHls=new Hls({enableWorker:true});activeHls.loadSource(url);activeHls.attachMedia(video);activeHls.on(Hls.Events.MANIFEST_PARSED,()=>video.play().catch(()=>{}));return}video.src=url;}
+function youtubeEmbedUrl(url){
+ try{
+  const parsed=new URL(url),host=parsed.hostname.toLowerCase(),parts=parsed.pathname.split("/").filter(Boolean);let id=null;
+  if(host==="youtu.be"||host.endsWith(".youtu.be"))id=parts[0]||null;
+  else if(host.includes("youtube.com")||host==="youtube-nocookie.com"){
+   id=parsed.searchParams.get("v");
+   if(!id){const index=parts.findIndex(part=>part==="embed"||part==="shorts");if(index>=0)id=parts[index+1]||null}
+  }
+  if(!id||!/^[A-Za-z0-9_-]{11}$/.test(id))return null;
+  return "https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&playsinline=1&rel=0&modestbranding=1";
+ }catch{return null}
+}
+function attachStream(url,type){
+ const video=$("cine-player"),frame=$("external-player");
+ if(activeHls){activeHls.destroy();activeHls=null}
+ video.pause();video.removeAttribute("src");video.load();frame.src="about:blank";frame.hidden=true;video.hidden=false;
+ const embed=type==="external"?youtubeEmbedUrl(url):null;
+ if(embed){video.hidden=true;frame.hidden=false;frame.src=embed;return}
+ if(type==="hls"&&window.Hls&&Hls.isSupported()){
+  activeHls=new Hls({enableWorker:true});activeHls.loadSource(url);activeHls.attachMedia(video);activeHls.on(Hls.Events.MANIFEST_PARSED,()=>video.play().catch(()=>{}));return
+ }
+ video.src=url;
+}
 async function startMovie(movie,resume=false){
  if(!state.user){openModal("auth-modal");setAuthMessage("Sign in to watch and save your progress.");return}
  if(!movie.stream_url){toast("Full movie stream is not available yet. Add an authorized video URL in Admin Studio.");return}
@@ -176,7 +198,7 @@ async function savePlaybackProgress(){
 $("cine-player").addEventListener("timeupdate",()=>{if($("cine-player").currentTime>0&&Math.floor($("cine-player").currentTime)%30===0)savePlaybackProgress()});
 $("cine-player").addEventListener("ended",async()=>{await savePlaybackProgress();clearInterval(progressTimer);activePlayback=null;if(activeHls){activeHls.destroy();activeHls=null}await loadPlaybackData()});
 $("cine-player").addEventListener("pause",()=>{if(activePlayback)savePlaybackProgress()});
-document.querySelectorAll('[data-close="player"]').forEach(el=>el.addEventListener("click",async()=>{await savePlaybackProgress();clearInterval(progressTimer);$("cine-player").pause();$("cine-player").removeAttribute("src");$("cine-player").load();activePlayback=null;if(activeHls){activeHls.destroy();activeHls=null}await loadPlaybackData()}));
+document.querySelectorAll('[data-close="player"]').forEach(el=>el.addEventListener("click",async()=>{await savePlaybackProgress();clearInterval(progressTimer);$("cine-player").pause();$("cine-player").removeAttribute("src");$("cine-player").load();$("cine-player").hidden=false;$("external-player").src="about:blank";$("external-player").hidden=true;activePlayback=null;if(activeHls){activeHls.destroy();activeHls=null}await loadPlaybackData()}));
 async function loadEpisodes(movie){
  const list=$("episode-list");list.innerHTML="";
  if(movie.content_type!=="series")return;
