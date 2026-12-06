@@ -191,12 +191,16 @@ Deno.serve(async (req: Request) => {
         return json(req, { error: "Video is still processing or has not been uploaded yet." }, 409);
       }
       const tokenResult = await cloudflareRequest(
-        cfUrl(accountId, `/${encodeURIComponent(target.stream_uid)}/token`), apiToken, { method: "POST" },
+        cfUrl(accountId, `/${encodeURIComponent(target.stream_uid)}/token`), apiToken, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 6 * 60 * 60 }),
+        },
       );
       const signedToken = tokenResult.result?.token;
       if (!signedToken) throw new Error("Cloudflare did not return a playback token.");
       const manifestUrl = `https://customer-${customerSubdomain}.cloudflarestream.com/${signedToken}/manifest/video.m3u8`;
-      return json(req, { playbackUrl: manifestUrl, expiresIn: 3600, playbackType: "hls" });
+      return json(req, { playbackUrl: manifestUrl, expiresIn: 21600, playbackType: "hls" });
     }
 
     return json(req, { error: "Unknown action." }, 400);
