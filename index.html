@@ -6,15 +6,15 @@
 <title>CineVerse — Stories live here</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261206-authfix">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script><script defer src="app.js?v=20261206-authfix"></script>
+<link rel="stylesheet" href="styles.css?v=20261206-headerauth">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script><script defer src="app.js?v=20261206-headerauth"></script>
 </head>
 <body>
 <div class="page-glow"></div>
 <header class="navbar">
  <a class="brand" href="#" aria-label="CineVerse home"><span class="brand-icon">C</span><span>CINE<span>VERSE</span></span></a>
  <nav class="main-nav" aria-label="Main navigation"><button class="nav-link active" data-view="home">Home</button><button class="nav-link" data-view="movies">Movies</button><button class="nav-link" data-view="series">Series</button><button class="nav-link" data-view="shorts">Shorts</button><button class="nav-link" data-view="anime">Anime</button><button class="nav-link" data-view="kids">Kids</button><button class="nav-link" data-view="watchlist">My List</button><button class="nav-link" data-view="history">History</button><button class="nav-link" data-view="categories">Categories</button><button class="nav-link" data-view="premium">Premium</button><button class="nav-link" data-view="profiles">Profiles</button></nav>
- <div class="nav-actions"><label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Search titles..." aria-label="Search movies and series"><kbd>/</kbd></label><button class="avatar-btn" id="account-btn" aria-label="Account">G</button><button class="sign-in-link" id="open-auth">Sign in</button></div>
+ <div class="nav-actions"><label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Search titles..." aria-label="Search movies and series"><kbd>/</kbd></label><button class="sign-in-link" id="open-auth">Sign in</button></div>
 </header>
 <main>
  <section class="hero" id="hero">
@@ -33,11 +33,6 @@
  <section class="content-section profiles-section" id="profiles-section" hidden><div class="section-heading"><div><p class="section-kicker">ONE ACCOUNT, YOUR WHOLE FAMILY</p><h2>Who's watching?</h2></div></div><div class="profile-list" id="profile-list"></div><form id="profile-form" class="inline-form"><input name="name" maxlength="40" required placeholder="New profile name"><button class="btn btn-primary" type="submit">Add profile</button></form></section>
  <section class="content-section subscription-section" id="subscription-section" hidden><div class="section-heading"><div><p class="section-kicker">CINEVERSE PREMIUM</p><h2>Choose your membership</h2><p class="section-description">Premium requests are confirmed after payment verification.</p></div></div><div class="plan-grid"><article class="plan-card"><span>MONTHLY</span><h3>Monthly Premium</h3><p>Premium membership for one month.</p><button class="btn btn-primary" data-plan="monthly">Request monthly plan</button></article><article class="plan-card featured-plan"><span>BEST VALUE</span><h3>Annual Premium</h3><p>Premium membership for one year.</p><button class="btn btn-primary" data-plan="annual">Request annual plan</button></article></div><p id="subscription-status" class="catalog-status">Sign in to view or request a membership.</p></section>
  <section class="watchlist-promo"><div><p class="section-kicker">YOUR PERSONAL CINEMA</p><h2>Keep the good stories close.</h2><p>Save titles to your list and pick up your next movie whenever you’re ready.</p></div><button class="btn btn-light" id="promo-watchlist">Open my list <span>↗</span></button></section>
- <section class="user-dashboard" id="user-dashboard" hidden>
-  <div class="dashboard-top"><div><p class="section-kicker">YOUR CINEVERSE SPACE</p><h2>Welcome back, <span id="dashboard-name">Movie lover</span></h2><p class="section-description">Your personal movie universe starts here.</p></div><button class="btn btn-ghost" id="dashboard-signout">Sign out ↗</button></div>
-  <div class="dashboard-stats"><article class="dashboard-stat"><span>ACCOUNT</span><strong id="dashboard-email">—</strong><small id="dashboard-role">MEMBER</small></article><article class="dashboard-stat"><span>MY WATCHLIST</span><strong id="dashboard-watch-count">0</strong><small>SAVED TITLES</small></article><article class="dashboard-stat"><span>ACCESS</span><strong id="dashboard-access">Member</strong><small>SUPABASE AUTHENTICATED</small></article></div>
-  <div class="dashboard-actions"><button class="btn btn-primary" id="dashboard-mylist">Open my watchlist <span>↗</span></button><button class="btn btn-ghost" id="dashboard-browse">Browse movies</button><button class="btn btn-ghost" id="dashboard-manage" hidden>Manage movie catalog</button></div><div class="reminders-box"><h3>Upcoming reminders</h3><div id="reminders-list" class="reminders-list"><p>No reminders yet.</p></div></div><p class="dashboard-note" id="dashboard-note">Your account is connected securely.</p>
- </section>
  <section class="owner-panel" id="owner-panel" hidden><div class="section-heading"><div><p class="section-kicker">CINEVERSE STUDIO</p><h2>Manage your collection</h2><p class="section-description">Owner access · Publish titles to the public catalog</p></div><span class="admin-badge">OWNER ADMIN</span></div>
   <form id="movie-form" class="movie-form">
    <label>Movie / series title<input name="title" required maxlength="120" placeholder="e.g. The Last Horizon"></label>
