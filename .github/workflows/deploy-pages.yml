@@ -1,5 +1,6 @@
 name: Deploy CineVerse to GitHub Pages
 # Validate the latest main-branch app before publishing
+# Cache-busted frontend assets are included in each Pages deployment
 
 on:
   push:
