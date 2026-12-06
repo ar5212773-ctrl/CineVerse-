@@ -28,6 +28,11 @@
   <div class="movie-grid" id="movie-grid"></div>
  </section>
  <section class="watchlist-promo"><div><p class="section-kicker">YOUR PERSONAL CINEMA</p><h2>Keep the good stories close.</h2><p>Save titles to your list and pick up your next movie whenever you’re ready.</p></div><button class="btn btn-light" id="promo-watchlist">Open my list <span>↗</span></button></section>
+ <section class="user-dashboard" id="user-dashboard" hidden>
+  <div class="dashboard-top"><div><p class="section-kicker">YOUR CINEVERSE SPACE</p><h2>Welcome back, <span id="dashboard-name">Movie lover</span></h2><p class="section-description">Your personal movie universe starts here.</p></div><button class="btn btn-ghost" id="dashboard-signout">Sign out ↗</button></div>
+  <div class="dashboard-stats"><article class="dashboard-stat"><span>ACCOUNT</span><strong id="dashboard-email">—</strong><small id="dashboard-role">MEMBER</small></article><article class="dashboard-stat"><span>MY WATCHLIST</span><strong id="dashboard-watch-count">0</strong><small>SAVED TITLES</small></article><article class="dashboard-stat"><span>ACCESS</span><strong id="dashboard-access">Member</strong><small>SUPABASE AUTHENTICATED</small></article></div>
+  <div class="dashboard-actions"><button class="btn btn-primary" id="dashboard-mylist">Open my watchlist <span>↗</span></button><button class="btn btn-ghost" id="dashboard-browse">Browse movies</button><button class="btn btn-ghost" id="dashboard-manage" hidden>Manage movie catalog</button></div><p class="dashboard-note" id="dashboard-note">Your account is connected securely.</p>
+ </section>
  <section class="owner-panel" id="owner-panel" hidden><div class="section-heading"><div><p class="section-kicker">CINEVERSE STUDIO</p><h2>Manage your collection</h2><p class="section-description">Owner access · Publish titles to the public catalog</p></div><span class="admin-badge">OWNER ADMIN</span></div>
   <form id="movie-form" class="movie-form">
    <label>Movie / series title<input name="title" required maxlength="120" placeholder="e.g. The Last Horizon"></label>
