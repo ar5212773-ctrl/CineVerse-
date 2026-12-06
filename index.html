@@ -1,74 +1,54 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090b14">
-  <meta name="description" content="CineVerse — discover movies, build your watchlist and review what you watch.">
-  <title>CineVerse — Discover your next favorite</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="app.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08090d"><meta name="description" content="CineVerse — discover movies and series, save your watchlist and share reviews.">
+<title>CineVerse — Stories live here</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="app.js"></script>
 </head>
 <body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">C</span><span>CINE<span class="brand-accent">VERSE</span></span></a>
-    <span class="top-note">YOUR WORLD OF STORIES</span>
-  </header>
-  <main class="layout">
-    <section class="intro">
-      <div class="eyebrow"><span class="eyebrow-dot"></span> MOVIES. SERIES. STORIES.</div>
-      <h1>Every story<br>has a <span>universe.</span></h1>
-      <p class="intro-copy">Discover something unforgettable. Save the stories you love and keep your next watch close.</p>
-      <div class="feature-row">
-        <div class="feature"><span class="feature-icon">✦</span><div><b>Discover</b><small>Find your next favorite</small></div></div>
-        <div class="feature"><span class="feature-icon">＋</span><div><b>Build a list</b><small>Keep your watchlist</small></div></div>
-        <div class="feature"><span class="feature-icon">☆</span><div><b>Review</b><small>Share your rating</small></div></div>
-      </div>
-    </section>
-    <section class="auth-card" aria-labelledby="auth-title">
-      <div class="card-top"><div class="mini-logo">CV</div><span class="secure-label">SECURE ACCOUNT</span></div>
-      <div id="auth-view">
-        <div class="tabs" role="tablist">
-          <button class="tab active" id="login-tab" type="button">Sign in</button>
-          <button class="tab" id="signup-tab" type="button">Create account</button>
-        </div>
-        <h2 id="auth-title">Welcome back</h2>
-        <p class="card-subtitle" id="auth-subtitle">Sign in to continue your CineVerse journey.</p>
-        <form id="auth-form">
-          <label for="email">Email address</label>
-          <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-          <label for="password">Password</label>
-          <input id="password" type="password" autocomplete="current-password" placeholder="At least 8 characters" minlength="8" required>
-          <button class="primary-btn" id="submit-btn" type="submit"><span id="submit-label">Sign in</span><span aria-hidden="true">↗</span></button>
-        </form>
-        <div class="auth-divider"><span>OR CONTINUE WITH</span></div>
-        <button class="google-btn" id="google-btn" type="button">
-          <svg class="google-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-            <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/>
-            <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/>
-            <path fill="#FBBC05" d="M12.6 27.5a12 12 0 0 1 0-7.1v-5.3H5.8a20 20 0 0 0 0 17.7l6.8-5.3Z"/>
-            <path fill="#EA4335" d="M24 12.0c3 0 5.7 1 7.8 3.1l5.8-5.8A19.4 19.4 0 0 0 24 4 20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12Z"/>
-          </svg>
-          <span>Continue with Google</span>
-        </button>
-        <p class="message" id="message" role="status" aria-live="polite"></p>
-        <p class="fine-print">By continuing, you agree to use CineVerse responsibly.</p>
-      </div>
-      <div id="account-view" hidden>
-        <div class="signed-icon">✓</div>
-        <h2 id="account-title">You're signed in</h2>
-        <p class="card-subtitle" id="account-email"></p>
-        <div class="role-chip" id="role-chip">MEMBER ACCOUNT</div>
-        <p class="account-note" id="account-note">Your account is ready. Movie discovery and your personal watchlist will appear here as those features are enabled.</p>
-        <button class="primary-btn" id="signout-btn" type="button">Sign out <span>↗</span></button>
-      </div>
-    </section>
-  </main>
-  <footer><span>© <span id="year"></span> CineVerse</span><span>MADE FOR MOVIE LOVERS</span></footer>
-</body>
-</html>
+<div class="page-glow"></div>
+<header class="navbar">
+ <a class="brand" href="#" aria-label="CineVerse home"><span class="brand-icon">C</span><span>CINE<span>VERSE</span></span></a>
+ <nav class="main-nav" aria-label="Main navigation"><button class="nav-link active" data-view="home">Home</button><button class="nav-link" data-view="movies">Movies</button><button class="nav-link" data-view="series">Series</button><button class="nav-link" data-view="watchlist">My List</button></nav>
+ <div class="nav-actions"><label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Search titles..." aria-label="Search movies and series"><kbd>/</kbd></label><button class="avatar-btn" id="account-btn" aria-label="Account">G</button><button class="sign-in-link" id="open-auth">Sign in</button></div>
+</header>
+<main>
+ <section class="hero" id="hero">
+  <div class="hero-copy"><div class="eyebrow"><i></i> YOUR NEXT GREAT STORY STARTS HERE</div><p class="hero-kicker">THE CINEVERSE COLLECTION</p><h1>Stories worth<br><em>staying up for.</em></h1><p class="hero-description">Explore unforgettable worlds, discover hidden gems and build a watchlist that feels like you.</p><div class="hero-actions"><button class="btn btn-primary" id="explore-btn">Explore collection <span>↗</span></button><button class="btn btn-ghost" id="hero-watchlist">＋ My watchlist</button></div><div class="hero-meta"><span><b id="catalog-count">—</b> TITLES</span><span class="meta-divider"></span><span>CURATED FOR MOVIE LOVERS</span></div></div>
+  <div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-poster hero-poster-back"></div><div class="hero-poster hero-poster-front"><span>CV</span><small>THE UNIVERSE IS YOURS</small></div><div class="floating-chip">✦ &nbsp; FIND YOUR NEXT FAVORITE</div></div>
+ </section>
+ <section class="content-section" id="catalog-section">
+  <div class="section-heading"><div><p class="section-kicker">PICK YOUR NEXT WATCH</p><h2 id="section-title">Explore the universe</h2><p class="section-description" id="section-description">A world of stories, all in one place.</p></div><div class="catalog-controls"><select id="sort-select" aria-label="Sort titles"><option value="newest">Recently added</option><option value="oldest">Oldest first</option><option value="title">Title A–Z</option></select></div></div>
+  <div class="filter-row" id="genre-filters"><button class="filter-chip active" data-genre="all">All</button></div>
+  <div class="catalog-status" id="catalog-status" role="status">Loading your collection…</div>
+  <div class="movie-grid" id="movie-grid"></div>
+ </section>
+ <section class="watchlist-promo"><div><p class="section-kicker">YOUR PERSONAL CINEMA</p><h2>Keep the good stories close.</h2><p>Save titles to your list and pick up your next movie whenever you’re ready.</p></div><button class="btn btn-light" id="promo-watchlist">Open my list <span>↗</span></button></section>
+ <section class="owner-panel" id="owner-panel" hidden><div class="section-heading"><div><p class="section-kicker">CINEVERSE STUDIO</p><h2>Manage your collection</h2><p class="section-description">Owner access · Publish titles to the public catalog</p></div><span class="admin-badge">OWNER ADMIN</span></div>
+  <form id="movie-form" class="movie-form">
+   <label>Movie / series title<input name="title" required maxlength="120" placeholder="e.g. The Last Horizon"></label>
+   <label>URL slug<input name="slug" required maxlength="140" placeholder="the-last-horizon"></label>
+   <label>Type<select name="content_type"><option value="movie">Movie</option><option value="series">Series</option></select></label>
+   <label>Release date<input name="release_date" type="date"></label>
+   <label>Runtime (minutes)<input name="runtime_minutes" type="number" min="1" placeholder="120"></label>
+   <label>Age rating<input name="age_rating" maxlength="20" placeholder="U/A 13+"></label>
+   <label>Language<input name="language" maxlength="50" placeholder="Hindi / English"></label>
+   <label>Poster image URL<input name="poster_url" type="url" placeholder="https://…"></label>
+   <label class="wide-field">Backdrop image URL<input name="backdrop_url" type="url" placeholder="https://…"></label>
+   <label class="wide-field">Trailer URL<input name="trailer_url" type="url" placeholder="YouTube video URL"></label>
+   <label class="wide-field">Synopsis<textarea name="synopsis" rows="3" maxlength="1800" placeholder="What is this story about?"></textarea></label>
+   <label>Genres<select name="genres" id="movie-genres" multiple size="4"></select><small>Hold Ctrl (Windows) to select multiple.</small></label>
+   <label class="check-label"><input name="is_featured" type="checkbox"> Feature on homepage</label>
+   <div class="form-actions"><button class="btn btn-primary" type="submit" id="publish-btn">Publish title <span>↗</span></button><p id="admin-message" role="status"></p></div>
+  </form>
+ </section>
+</main>
+<footer><a class="brand footer-brand" href="#"><span class="brand-icon">C</span><span>CINE<span>VERSE</span></span></a><p>Discover stories. Find your universe.</p><span>© <span id="year"></span> CINEVERSE</span></footer>
+<div class="modal" id="auth-modal" aria-hidden="true"><div class="modal-backdrop" data-close="auth"></div><section class="modal-card auth-modal-card" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="modal-close" data-close="auth" aria-label="Close">×</button><div class="modal-brand">C<span>V</span></div><div class="auth-tabs"><button class="auth-tab active" id="login-tab">Sign in</button><button class="auth-tab" id="signup-tab">Create account</button></div><h2 id="auth-title">Welcome back</h2><p class="modal-subtitle" id="auth-subtitle">Sign in to save your favorites and write reviews.</p><form id="auth-form"><label>Email address<input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input id="password" type="password" minlength="8" autocomplete="current-password" required placeholder="At least 8 characters"></label><button class="btn btn-primary full-btn" id="submit-btn" type="submit"><span id="submit-label">Sign in</span><span>↗</span></button></form><div class="auth-divider"><span>OR CONTINUE WITH</span></div><button class="google-btn" id="google-btn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.5a12 12 0 0 1 0-7.1v-5.3H5.8a20 20 0 0 0 0 17.7l6.8-5.3Z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8A19.4 19.4 0 0 0 24 4 20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12Z"/></svg>Continue with Google</button><p class="auth-message" id="auth-message" role="status" aria-live="polite"></p><p class="auth-legal">Your account is protected by CineVerse and Supabase authentication.</p></section></div>
+<div class="modal" id="detail-modal" aria-hidden="true"><div class="modal-backdrop" data-close="detail"></div><section class="modal-card detail-card" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button class="modal-close" data-close="detail" aria-label="Close">×</button><div class="detail-backdrop" id="detail-backdrop"></div><div class="detail-content"><p class="section-kicker" id="detail-type">CINEVERSE TITLE</p><h2 id="detail-title"></h2><p class="detail-meta" id="detail-meta"></p><p class="detail-synopsis" id="detail-synopsis"></p><div class="detail-actions"><button class="btn btn-primary" id="detail-trailer">▶ Watch trailer</button><button class="btn btn-ghost" id="detail-save">＋ Add to My List</button></div><div class="review-area"><h3>Community reviews</h3><div id="review-list"></div><form id="review-form"><label>Your rating<select id="review-rating"><option value="5">★★★★★ — Loved it</option><option value="4">★★★★ — Great</option><option value="3">★★★ — Good</option><option value="2">★★ — Not for me</option><option value="1">★ — Disappointing</option></select></label><label>Your review<textarea id="review-body" rows="2" maxlength="1000" placeholder="Share your thoughts (optional)"></textarea></label><button class="btn btn-primary" type="submit">Post review</button><p id="review-message" role="status"></p></form></div></div></section></div>
+<div class="toast" id="toast" role="status"></div>
+</body></html>
