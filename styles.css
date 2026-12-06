@@ -55,3 +55,35 @@ main>[data-page][hidden]{display:none!important}
 @media(max-width:850px){.premium-plan-grid{grid-template-columns:1fr}.profile-edit-form{grid-template-columns:1fr}.avatar-option{width:62px;height:62px}.navbar{align-items:flex-start}.main-nav{overflow-x:auto;max-width:100%}}
 
 main>[data-page].page-inactive{display:none!important}
+
+/* Screenshot-inspired CineVerse rails and title detail overlay */
+#continue-grid.continue-grid{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:3px 2px 15px;scrollbar-width:thin;scrollbar-color:#414654 transparent}
+#continue-grid .continue-card{flex:0 0 clamp(220px,24vw,300px);scroll-snap-align:start;background:transparent;border:0;border-radius:9px;overflow:hidden}
+.continue-art{height:clamp(118px,13vw,155px);position:relative;overflow:hidden;border-radius:9px;background:#191c26}
+.continue-art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.continue-card:hover .continue-art img{transform:scale(1.05)}
+.continue-art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#08090d77,transparent 55%);pointer-events:none}
+.continue-play{position:absolute;left:15px;bottom:15px;z-index:2;color:white;font-size:19px;text-shadow:0 2px 8px #000}
+.continue-art .progress-track{position:absolute;z-index:3;left:0;right:0;bottom:0;margin:0;height:4px;border-radius:0;background:#ffffff55}
+.continue-art .progress-track span{background:#168cf0}
+.continue-card-copy{padding:10px 5px 0}
+.continue-card-copy h3{font:600 15px Outfit;margin:0 0 4px;color:#f5f5f7}
+.continue-subtitle{margin:0;color:#9297a5;font-size:12px}
+.new-on-rail{padding-top:12px}
+.new-on-rail .poster-rail{display:flex}
+.new-poster-tile{position:relative;flex:0 0 clamp(135px,13.2vw,175px);height:clamp(205px,21vw,250px);border-radius:7px;overflow:hidden;cursor:pointer;scroll-snap-align:start;background:#191c26;animation:fadeUp .45s both;transition:transform .25s}
+.new-poster-tile:hover{transform:translateY(-5px)}
+.new-poster-tile>img{width:100%;height:100%;object-fit:cover;display:block}
+.new-poster-shade{position:absolute;inset:auto 0 0;padding:38px 10px 11px;background:linear-gradient(0deg,#050609e8,transparent);display:grid;gap:4px}
+.new-poster-shade b{font:700 12px Outfit;line-height:1.3}
+.new-poster-shade small{font-size:9px;color:#d0d2db}
+.new-poster-placeholder{width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(140deg,#4a202d,#171923);font:800 30px Outfit}
+.detail-card{width:min(100%,560px);max-height:min(90vh,780px);overflow:auto;border-radius:12px;background:#17191f;box-shadow:0 28px 100px #000c}
+.detail-backdrop{height:210px}
+.detail-content{padding:0 24px 24px;margin-top:-28px}
+.detail-content h2{font-size:30px}
+.detail-meta{font-size:12px;line-height:1.7}
+.detail-synopsis{font-size:13px;line-height:1.65}
+.detail-actions{gap:8px}
+.detail-actions .btn{min-height:42px}
+@media(max-width:760px){#continue-grid .continue-card{flex-basis:78vw}.continue-art{height:145px}.new-poster-tile{flex-basis:39vw;height:220px}.detail-card{width:100%;max-height:92vh}.detail-backdrop{height:175px}.detail-content{padding:0 18px 22px}.detail-content h2{font-size:25px}}
