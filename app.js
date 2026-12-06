@@ -1,111 +1,40 @@
-/* CineVerse uses Supabase Auth. The publishable key is intended for browser use;
-   never place a service_role/secret key in this file. */
-const SUPABASE_URL = "https://zlyrvmkhvyhyrkgronlg.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Mn_sZ5cRw__YVBtKccYSvg_WFd_gpQM";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-
-const $ = (id) => document.getElementById(id);
-let mode = "login";
-
-function setMessage(text, success = false) {
-  $("message").textContent = text;
-  $("message").classList.toggle("success", success);
-}
-function setMode(nextMode) {
-  mode = nextMode;
-  const signup = mode === "signup";
-  $("login-tab").classList.toggle("active", !signup);
-  $("signup-tab").classList.toggle("active", signup);
-  $("auth-title").textContent = signup ? "Create your account" : "Welcome back";
-  $("auth-subtitle").textContent = signup
-    ? "Join CineVerse and start building your movie universe."
-    : "Sign in to continue your CineVerse journey.";
-  $("submit-label").textContent = signup ? "Create account" : "Sign in";
-  $("password").autocomplete = signup ? "new-password" : "current-password";
-  setMessage("");
-}
-$("google-btn").addEventListener("click", async () => {
-  const button = $("google-btn");
-  button.disabled = true;
-  button.classList.add("loading");
-  setMessage("Connecting to Google…", true);
-  try {
-    const redirectTo = window.location.origin + window.location.pathname;
-    const { error } = await supabaseClient.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo,
-        queryParams: { access_type: "online", prompt: "select_account" }
-      }
-    });
-    if (error) throw error;
-  } catch (error) {
-    setMessage(error.message || "Google sign-in could not start. Please try again.");
-    button.disabled = false;
-    button.classList.remove("loading");
-  }
-});
-
-$("login-tab").addEventListener("click", () => setMode("login"));
-$("signup-tab").addEventListener("click", () => setMode("signup"));
-$("year").textContent = new Date().getFullYear();
-
-$("auth-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const email = $("email").value.trim().toLowerCase();
-  const password = $("password").value;
-  const button = $("submit-btn");
-  button.disabled = true;
-  $("submit-label").textContent = mode === "signup" ? "Creating account…" : "Signing in…";
-  setMessage("");
-  try {
-    if (mode === "signup") {
-      const { data, error } = await supabaseClient.auth.signUp({
-        email,
-        password,
-        options: { emailRedirectTo: window.location.origin }
-      });
-      if (error) throw error;
-      if (data.session) {
-        setMessage("Account created. You are now signed in.", true);
-      } else {
-        setMessage("Account request received. Check your email and confirm your address, then sign in.", true);
-      }
-    } else {
-      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      setMessage("Signed in successfully.", true);
-    }
-  } catch (error) {
-    setMessage(error.message || "Something went wrong. Please try again.");
-  } finally {
-    button.disabled = false;
-    $("submit-label").textContent = mode === "signup" ? "Create account" : "Sign in";
-  }
-});
-
-async function renderSession(session) {
-  $("auth-view").hidden = Boolean(session);
-  $("account-view").hidden = !session;
-  if (!session) return;
-  const user = session.user;
-  const isOwner = user.email?.toLowerCase() === "ar5212773@gmail.com" &&
-    user.app_metadata?.role === "admin" &&
-    user.app_metadata?.cineverse_owner === true;
-  $("account-title").textContent = isOwner ? "Welcome, CineVerse Owner" : "You're signed in";
-  $("account-email").textContent = user.email || "";
-  $("role-chip").textContent = isOwner ? "OWNER • ADMIN" : "MEMBER ACCOUNT";
-  $("account-note").textContent = isOwner
-    ? "Your owner account is authenticated. The protected admin dashboard will be added next; only this server-assigned owner role can access it."
-    : "Your account is active. Movie discovery, watchlists and reviews will connect to your CineVerse profile as the platform features are completed.";
-}
-$("signout-btn").addEventListener("click", async () => {
-  const { error } = await supabaseClient.auth.signOut();
-  if (error) setMessage(error.message);
-  else renderSession(null);
-});
-supabaseClient.auth.onAuthStateChange((_event, session) => renderSession(session));
-supabaseClient.auth.getSession().then(({ data, error }) => {
-  if (error) setMessage(error.message);
-  renderSession(data.session);
-});
+const SUPABASE_URL="https://zlyrvmkhvyhyrkgronlg.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_Mn_sZ5cRw__YVBtKccYSvg_WFd_gpQM";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+const state={session:null,user:null,isOwner:false,movies:[],genres:[],watchlist:new Set(),activeGenre:"all",view:"home",selectedMovie:null,authMode:"login",search:""};
+const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=message=>{const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600)};
+function openModal(id){$(id).classList.add("open");$(id).setAttribute("aria-hidden","false");document.body.style.overflow="hidden"}
+function closeModal(id){$(id).classList.remove("open");$(id).setAttribute("aria-hidden","true");document.body.style.overflow=""}
+document.querySelectorAll("[data-close]").forEach(el=>el.addEventListener("click",()=>closeModal(el.dataset.close==="auth"?"auth-modal":"detail-modal")));
+function setAuthMessage(message,success=false){$("auth-message").textContent=message;$("auth-message").classList.toggle("success",success)}
+function setAuthMode(mode){state.authMode=mode;const signup=mode==="signup";$("login-tab").classList.toggle("active",!signup);$("signup-tab").classList.toggle("active",signup);$("auth-title").textContent=signup?"Create your account":"Welcome back";$("auth-subtitle").textContent=signup?"Join CineVerse and start building your movie universe.":"Sign in to save your favorites and write reviews.";$("submit-label").textContent=signup?"Create account":"Sign in";$("password").autocomplete=signup?"new-password":"current-password";setAuthMessage("")}
+$("open-auth").addEventListener("click",()=>openModal("auth-modal"));$("login-tab").addEventListener("click",()=>setAuthMode("login"));$("signup-tab").addEventListener("click",()=>setAuthMode("signup"));
+$("google-btn").addEventListener("click",async()=>{const b=$("google-btn");b.disabled=true;setAuthMessage("Connecting to Google…",true);try{const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname,queryParams:{prompt:"select_account"}}});if(error)throw error}catch(e){setAuthMessage(e.message);b.disabled=false}});
+$("auth-form").addEventListener("submit",async e=>{e.preventDefault();const b=$("submit-btn");b.disabled=true;$("submit-label").textContent=state.authMode==="signup"?"Creating account…":"Signing in…";setAuthMessage("");try{const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(state.authMode==="signup"){const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;setAuthMessage(data.session?"Account created and signed in.":"Check your email to confirm your account, then sign in.",true)}else{const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;setAuthMessage("Signed in successfully.",true)}}catch(e){setAuthMessage(e.message)}finally{b.disabled=false;$("submit-label").textContent=state.authMode==="signup"?"Create account":"Sign in"}});
+$("account-btn").addEventListener("click",async()=>{if(!state.user){openModal("auth-modal");return}const {error}=await db.auth.signOut();if(error)toast(error.message);else toast("Signed out")});
+function updateAccount(){const signed=!!state.user;$("open-auth").hidden=signed;$("account-btn").style.display=signed?"grid":"none";$("account-btn").textContent=(state.user?.email||"G").slice(0,1).toUpperCase();$("owner-panel").hidden=!state.isOwner;if(state.isOwner)loadGenresForForm()}
+async function onSession(session){state.session=session;state.user=session?.user||null;state.isOwner=!!state.user&&state.user.email?.toLowerCase()==="ar5212773@gmail.com"&&state.user.app_metadata?.role==="admin"&&state.user.app_metadata?.cineverse_owner===true;updateAccount();if(state.user)await loadWatchlist();else state.watchlist.clear();renderMovies();if(session)closeModal("auth-modal")}
+db.auth.onAuthStateChange((_event,session)=>{state.session=session;state.user=session?.user||null;state.isOwner=!!state.user&&state.user.email?.toLowerCase()==="ar5212773@gmail.com"&&state.user.app_metadata?.role==="admin"&&state.user.app_metadata?.cineverse_owner===true;setTimeout(async()=>{updateAccount();if(state.user)await loadWatchlist();else state.watchlist.clear();renderMovies()},0)});
+async function loadWatchlist(){const {data,error}=await db.from("watchlist").select("movie_id").eq("user_id",state.user.id);if(error){console.error(error);return}state.watchlist=new Set((data||[]).map(x=>x.movie_id))}
+async function loadCatalog(){ $("catalog-status").textContent="Loading your collection…";const {data,error}=await db.from("movies").select("id,slug,title,synopsis,content_type,release_date,runtime_minutes,age_rating,language,poster_url,backdrop_url,trailer_url,is_featured,created_at").eq("status","published").order("is_featured",{ascending:false}).order("created_at",{ascending:false});if(error){$("catalog-status").textContent="Could not load the catalog. Please refresh and try again.";console.error(error);return}state.movies=data||[];const ids=state.movies.map(m=>m.id);if(ids.length){const {data:links}=await db.from("movie_genres").select("movie_id,genres(name)").in("movie_id",ids);const byId={};(links||[]).forEach(x=>(byId[x.movie_id]??=[]).push(x.genres?.name).filter(Boolean));state.movies.forEach(m=>m.genreNames=byId[m.id]||[])}$("catalog-count").textContent=state.movies.length;const {data:genres}=await db.from("genres").select("id,name,slug").order("name");state.genres=genres||[];renderGenreFilters();renderMovies()}
+function renderGenreFilters(){const row=$("genre-filters");row.innerHTML='<button class="filter-chip '+(state.activeGenre==="all"?"active":"")+'" data-genre="all">All</button>'+state.genres.map(g=>'<button class="filter-chip '+(state.activeGenre===g.name?"active":"")+'" data-genre="'+esc(g.name)+'">'+esc(g.name)+'</button>').join("");row.querySelectorAll("[data-genre]").forEach(b=>b.addEventListener("click",()=>{state.activeGenre=b.dataset.genre;renderGenreFilters();renderMovies()}))}
+function filteredMovies(){let list=[...state.movies];if(state.view==="movies")list=list.filter(m=>m.content_type==="movie");if(state.view==="series")list=list.filter(m=>m.content_type==="series");if(state.view==="watchlist")list=list.filter(m=>state.watchlist.has(m.id));if(state.activeGenre!=="all")list=list.filter(m=>(m.genreNames||[]).includes(state.activeGenre));if(state.search){const q=state.search.toLowerCase();list=list.filter(m=>(m.title+" "+(m.synopsis||"")+" "+(m.genreNames||[]).join(" ")).toLowerCase().includes(q))}const sort=$("sort-select").value;if(sort==="title")list.sort((a,b)=>a.title.localeCompare(b.title));if(sort==="oldest")list.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));if(sort==="newest")list.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));return list}
+function renderMovies(){const list=filteredMovies(),grid=$("movie-grid");$("section-title").textContent=state.view==="watchlist"?"Your watchlist":state.view==="movies"?"Movies":state.view==="series"?"Series":state.search?"Search results":"Explore the universe";$("section-description").textContent=state.view==="watchlist"?"The stories you saved for later.":state.search?"Matching titles from the CineVerse catalog.":"A world of stories, all in one place.";grid.innerHTML=list.map((m,i)=>'<article class="movie-card" data-id="'+m.id+'" style="animation-delay:'+(i%10)*35+'ms"><div class="poster-wrap">'+(m.poster_url?'<img loading="lazy" src="'+esc(m.poster_url)+'" alt="'+esc(m.title)+' poster" onerror="this.style.display=\'none\'">':'<div class="poster-placeholder">CV</div>')+'<span class="movie-type">'+(m.content_type==="series"?"SERIES":"MOVIE")+'</span><div class="poster-overlay"><button class="quick-view" aria-label="View '+esc(m.title)+'">↗</button></div></div><div class="movie-info"><h3 class="movie-title">'+esc(m.title)+'</h3><div class="movie-sub"><span>'+esc(m.release_date?new Date(m.release_date+"T00:00:00").getFullYear():"New addition")+' · '+esc(m.language||"")+'</span><span>★ '+esc(m.age_rating||"")+'</span></div></div></article>').join("");$("catalog-status").textContent=list.length?list.length+" title"+(list.length===1?"":"s")+" to explore":state.view==="watchlist"&&!state.user?"Sign in to see your personal watchlist.":state.view==="watchlist"?"Your list is empty. Open a title and choose “Add to My List”.":state.movies.length?"No titles match these filters. Try another genre or search.":"Your CineVerse catalog is ready for its first titles. Sign in as the owner to publish movies and series.";grid.querySelectorAll(".movie-card").forEach(card=>card.addEventListener("click",()=>openDetails(card.dataset.id)))}
+function setView(view){state.view=view;state.activeGenre="all";document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.view===view));renderGenreFilters();renderMovies();$("catalog-section").scrollIntoView({behavior:"smooth",block:"start"})}
+document.querySelectorAll(".nav-link").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+$("explore-btn").addEventListener("click",()=>{$("catalog-section").scrollIntoView({behavior:"smooth"});$("search-input").focus()});
+["hero-watchlist","promo-watchlist"].forEach(id=>$(id).addEventListener("click",()=>setView("watchlist")));
+$("search-input").addEventListener("input",e=>{state.search=e.target.value.trim();renderMovies()});
+$("sort-select").addEventListener("change",renderMovies);
+async function toggleWatchlist(movie){if(!state.user){openModal("auth-modal");setAuthMessage("Sign in to save titles to your watchlist.");return}if(state.watchlist.has(movie.id)){const {error}=await db.from("watchlist").delete().eq("user_id",state.user.id).eq("movie_id",movie.id);if(error){toast(error.message);return}state.watchlist.delete(movie.id);toast("Removed from My List")}else{const {error}=await db.from("watchlist").insert({user_id:state.user.id,movie_id:movie.id});if(error){toast(error.message);return}state.watchlist.add(movie.id);toast("Added to My List")}$("detail-save").textContent=state.watchlist.has(movie.id)?"✓ In My List":"＋ Add to My List";renderMovies()}
+async function openDetails(id){const movie=state.movies.find(m=>m.id===id);if(!movie)return;state.selectedMovie=movie;$("detail-type").textContent=movie.content_type==="series"?"CINEVERSE SERIES":"CINEVERSE MOVIE";$("detail-title").textContent=movie.title;$("detail-meta").textContent=[movie.release_date?new Date(movie.release_date+"T00:00:00").getFullYear():null,movie.runtime_minutes?movie.runtime_minutes+" min":null,movie.age_rating,movie.language,(movie.genreNames||[]).join(" · ")].filter(Boolean).join("  •  ");$("detail-synopsis").textContent=movie.synopsis||"More story details coming soon.";$("detail-backdrop").style.backgroundImage=movie.backdrop_url?'linear-gradient(0deg,#151720,transparent 90%),url("'+movie.backdrop_url.replace(/"/g,"%22")+'")':"linear-gradient(120deg,#49212c,#171820)";$("detail-save").textContent=state.watchlist.has(movie.id)?"✓ In My List":"＋ Add to My List";$("detail-trailer").hidden=!movie.trailer_url;await loadReviews(movie.id);openModal("detail-modal")}
+$("detail-save").addEventListener("click",()=>state.selectedMovie&&toggleWatchlist(state.selectedMovie));
+$("detail-trailer").addEventListener("click",()=>{if(!state.selectedMovie?.trailer_url)return;window.open(state.selectedMovie.trailer_url,"_blank","noopener,noreferrer")});
+async function loadReviews(movieId){$("review-list").innerHTML='<p class="review-empty">Loading reviews…</p>';const {data,error}=await db.from("reviews").select("rating,body,created_at,profiles(display_name)").eq("movie_id",movieId).eq("status","published").order("created_at",{ascending:false}).limit(10);if(error){$("review-list").innerHTML='<p class="review-empty">Reviews are temporarily unavailable.</p>';return}const rows=data||[];$("review-list").innerHTML=rows.length?rows.map(r=>'<div class="review-item"><b>'+esc(r.profiles?.display_name||"CineVerse member")+'</b><span>'+"★".repeat(r.rating)+"☆".repeat(5-r.rating)+'</span><p>'+esc(r.body||"Rated this title.")+'</p></div>').join(""):'<p class="review-empty">No reviews yet. Be the first to share your thoughts.</p>'}
+$("review-form").addEventListener("submit",async e=>{e.preventDefault();if(!state.user){openModal("auth-modal");return}const m=state.selectedMovie;if(!m)return;const rating=Number($("review-rating").value),body=$("review-body").value.trim();const {error}=await db.from("reviews").upsert({movie_id:m.id,user_id:state.user.id,rating,body,status:"published"},{onConflict:"movie_id,user_id"});if(error){$("review-message").textContent=error.message;return}$("review-message").textContent="Your review has been published."; $("review-body").value="";await loadReviews(m.id)});
+async function loadGenresForForm(){const {data,error}=await db.from("genres").select("id,name").order("name");if(error)return;$("movie-genres").innerHTML=(data||[]).map(g=>'<option value="'+g.id+'">'+esc(g.name)+'</option>').join("")}
+$("movie-form").addEventListener("submit",async e=>{e.preventDefault();if(!state.isOwner||!state.user){toast("Owner access required.");return}const form=e.currentTarget,fd=new FormData(form),button=$("publish-btn");button.disabled=true;button.textContent="Publishing…";$("admin-message").textContent="";try{const title=String(fd.get("title")).trim(),slug=String(fd.get("slug")).trim().toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"");const payload={title,slug,content_type:fd.get("content_type"),release_date:fd.get("release_date")||null,runtime_minutes:fd.get("runtime_minutes")?Number(fd.get("runtime_minutes")):null,age_rating:fd.get("age_rating")||null,language:fd.get("language")||null,poster_url:fd.get("poster_url")||null,backdrop_url:fd.get("backdrop_url")||null,trailer_url:fd.get("trailer_url")||null,synopsis:fd.get("synopsis")||null,is_featured:fd.get("is_featured")==="on",status:"published",created_by:state.user.id};const {data,error}=await db.from("movies").insert(payload).select("id").single();if(error)throw error;const genreIds=Array.from($("movie-genres").selectedOptions).map(o=>o.value);if(genreIds.length){const {error:genreError}=await db.from("movie_genres").insert(genreIds.map(genre_id=>({movie_id:data.id,genre_id})));if(genreError)throw genreError}form.reset();$("admin-message").textContent="Published successfully.";toast("Title published to CineVerse.");await loadCatalog()}catch(err){$("admin-message").textContent=err.message||"Could not publish title."}finally{button.disabled=false;button.innerHTML='Publish title <span>↗</span>'}});
+$("year").textContent=new Date().getFullYear();
+(async()=>{const {data,error}=await db.auth.getSession();if(error)console.error(error);await onSession(data?.session||null);await loadCatalog()})();
