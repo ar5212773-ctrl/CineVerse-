@@ -128,7 +128,7 @@ async function loadEpisodes(movie){
 async function startEpisode(movie,episode){
  if(!state.user){openModal("auth-modal");return}
  if(!episode.video_url){toast("Episode video URL has not been added yet.");return}
- activePlayback={movie_id:null,episode_id:episode.id};$("player-caption").textContent=movie.title+" · "+episode.title;attachStream(episode.video_url,episode.playback_type);openModal("player-modal");
+ activePlayback={movie_id:null,episode_id:episode.id};$("player-modal").classList.remove("is-short");$("player-caption").textContent=movie.title+" · "+episode.title;attachStream(episode.video_url,episode.playback_type);openModal("player-modal");
  const video=$("cine-player");video.onloadedmetadata=()=>{if(!activeHls)video.play().catch(()=>{})};
  await db.from("watch_history").insert({user_id:state.user.id,viewer_profile_id:state.currentProfile,episode_id:episode.id});
  clearInterval(progressTimer);progressTimer=setInterval(savePlaybackProgress,10000);
