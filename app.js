@@ -24,6 +24,28 @@ function setMode(nextMode) {
   $("password").autocomplete = signup ? "new-password" : "current-password";
   setMessage("");
 }
+$("google-btn").addEventListener("click", async () => {
+  const button = $("google-btn");
+  button.disabled = true;
+  button.classList.add("loading");
+  setMessage("Connecting to Google…", true);
+  try {
+    const redirectTo = window.location.origin + window.location.pathname;
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo,
+        queryParams: { access_type: "online", prompt: "select_account" }
+      }
+    });
+    if (error) throw error;
+  } catch (error) {
+    setMessage(error.message || "Google sign-in could not start. Please try again.");
+    button.disabled = false;
+    button.classList.remove("loading");
+  }
+});
+
 $("login-tab").addEventListener("click", () => setMode("login"));
 $("signup-tab").addEventListener("click", () => setMode("signup"));
 $("year").textContent = new Date().getFullYear();
