@@ -53,6 +53,7 @@ async function loadViewerProfiles(){
  const {data,error}=await db.from("viewer_profiles").select("id,name,avatar_key,is_kids").eq("user_id",state.user.id).order("created_at");
  if(error){console.error(error);return}
  state.viewerProfiles=data||[];
+ if(!state.viewerProfiles.length){const created=await db.from("viewer_profiles").insert({user_id:state.user.id,name:"Main Profile"}).select("id,name,avatar_key,is_kids").single();if(!created.error)state.viewerProfiles=[created.data]}
  if(!state.currentProfile||!state.viewerProfiles.some(p=>p.id===state.currentProfile))state.currentProfile=state.viewerProfiles[0]?.id||null;
  renderProfiles();
 }
