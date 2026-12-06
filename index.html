@@ -55,6 +55,11 @@
    <label class="check-label"><input name="is_featured" type="checkbox"> Feature on homepage</label>
    <div class="form-actions"><button class="btn btn-primary" type="submit" id="publish-btn">Publish title <span>↗</span></button><p id="admin-message" role="status"></p></div>
   </form>
+  <div class="admin-episodes"><h3>Series Studio · Seasons & Episodes</h3>
+   <form id="season-form" class="inline-form"><select name="series_id" id="series-select" required><option value="">Select a published series</option></select><input name="season_number" type="number" min="1" required placeholder="Season no."><input name="title" placeholder="Season title"><button class="btn btn-primary" type="submit">Create season</button></form>
+   <form id="episode-form" class="episode-form"><select name="season_id" id="season-select" required><option value="">Select season</option></select><input name="episode_number" type="number" min="1" required placeholder="Episode no."><input name="title" required placeholder="Episode title"><input name="runtime_minutes" type="number" min="1" placeholder="Minutes"><input name="video_url" type="url" placeholder="Authorized video URL"><select name="playback_type"><option value="external">Direct</option><option value="hls">HLS</option><option value="mp4">MP4</option></select><button class="btn btn-primary" type="submit">Publish episode</button></form>
+   <p id="episode-message" role="status"></p>
+  </div>
  </section>
 </main>
 <footer><a class="brand footer-brand" href="#"><span class="brand-icon">C</span><span>CINE<span>VERSE</span></span></a><p>Discover stories. Find your universe.</p><span>© <span id="year"></span> CINEVERSE</span></footer>
