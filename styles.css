@@ -12,3 +12,6 @@
 @media(max-width:760px){.catalog-controls{flex-wrap:wrap}.catalog-controls select{max-width:48%;min-width:115px}}
 
 .player-modal.is-short .player-shell{width:min(520px,94vw)}.player-modal.is-short .player-shell video{max-height:78vh;aspect-ratio:9/16;object-fit:contain}
+
+/* Header authentication action */
+.sign-in-link{display:inline-flex;align-items:center;justify-content:center;min-width:88px;height:40px;padding:0 17px;border:1px solid #ffffff28;border-radius:6px;background:#e50914;color:#fff;font-size:11px;font-weight:800;letter-spacing:.2px;cursor:pointer;transition:background .2s,transform .2s,border-color .2s}.sign-in-link:hover{background:#ff1824;border-color:#ff1824;transform:translateY(-1px)}.sign-in-link[hidden]{display:none}
