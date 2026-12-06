@@ -1,4 +1,5 @@
 name: Deploy CineVerse to GitHub Pages
+# Validate the latest main-branch app before publishing
 
 on:
   push:
