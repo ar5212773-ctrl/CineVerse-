@@ -6,8 +6,8 @@
 <title>CineVerse — Stories live here</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261206-cineverse-rails2"><link rel="apple-touch-icon" href="favicon.svg?v=20261206-cineverse-rails2"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261206-hindicinema1">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script><script defer src="app.js?v=20261206-hindicinema1"></script>
+<link rel="stylesheet" href="styles.css?v=20261206-stream1">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script><script defer src="app.js?v=20261206-stream1"></script>
 </head>
 <body>
 <div class="page-glow"></div><div class="namaste-welcome" id="namaste-welcome" role="status" aria-live="polite"></div>
@@ -67,6 +67,15 @@
    <label class="check-label"><input name="is_featured" type="checkbox"> Feature on homepage</label>
    <div class="form-actions"><button class="btn btn-primary" type="submit" id="publish-btn">Publish title <span>↗</span></button><p id="admin-message" role="status"></p></div>
   </form>
+  <section class="cloudflare-studio-panel" aria-labelledby="cloudflare-studio-title">
+   <div class="stream-panel-heading"><div><p class="section-kicker">VIDEO INFRASTRUCTURE</p><h3 id="cloudflare-studio-title">Cloudflare Stream · Secure Upload</h3><p class="section-description">Upload licensed movie or episode files directly to Cloudflare with resumable transfers. API credentials never enter the browser.</p></div><span class="admin-badge">OWNER ONLY</span></div>
+   <form id="stream-upload-form" class="stream-upload-form">
+    <label>Movie / episode<select id="stream-target" required><option value="">Loading titles…</option></select></label>
+    <label>Video file<input id="stream-file" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska,video/*" required><small>For large movies, resumable TUS upload is used. Limit: under 30 GB; maximum duration reserved: 4 hours.</small></label>
+    <div class="stream-upload-actions"><button class="btn btn-primary" id="stream-upload-button" type="submit">Upload to Cloudflare <span>↗</span></button><button class="btn btn-ghost" id="stream-status-check" type="button">Check encoding status</button></div>
+    <progress id="stream-upload-progress" max="100" value="0"></progress><p id="stream-upload-status" role="status" aria-live="polite">Cloudflare credentials are required before the first upload.</p>
+   </form>
+  </section>
   <div class="admin-episodes"><h3>Series Studio · Seasons & Episodes</h3>
    <form id="season-form" class="inline-form"><select name="series_id" id="series-select" required><option value="">Select a published series</option></select><input name="season_number" type="number" min="1" required placeholder="Season no."><input name="title" placeholder="Season title"><button class="btn btn-primary" type="submit">Create season</button></form>
    <form id="episode-form" class="episode-form"><select name="season_id" id="season-select" required><option value="">Select season</option></select><input name="episode_number" type="number" min="1" required placeholder="Episode no."><input name="title" required placeholder="Episode title"><input name="runtime_minutes" type="number" min="1" placeholder="Minutes"><input name="video_url" type="url" placeholder="Authorized video URL"><select name="playback_type"><option value="external">Direct</option><option value="hls">HLS</option><option value="mp4">MP4</option></select><button class="btn btn-primary" type="submit">Publish episode</button></form>
