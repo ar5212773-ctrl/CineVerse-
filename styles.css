@@ -87,3 +87,18 @@ main>[data-page].page-inactive{display:none!important}
 .detail-actions{gap:8px}
 .detail-actions .btn{min-height:42px}
 @media(max-width:760px){#continue-grid .continue-card{flex-basis:78vw}.continue-art{height:145px}.new-poster-tile{flex-basis:39vw;height:220px}.detail-card{width:100%;max-height:92vh}.detail-backdrop{height:175px}.detail-content{padding:0 18px 22px}.detail-content h2{font-size:25px}}
+
+.cloudflare-studio-panel{margin-top:24px;padding:22px;border:1px solid #ffffff1c;border-radius:14px;background:linear-gradient(145deg,#101722,#11131b)}
+.stream-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
+.stream-panel-heading h3{font:700 22px Outfit;margin:5px 0 8px}
+.stream-panel-heading .section-description{max-width:700px;margin:0}
+.stream-upload-form{display:grid;grid-template-columns:minmax(220px,1fr) minmax(240px,1fr);gap:16px;align-items:end}
+.stream-upload-form label{display:grid;gap:8px;color:#e8eaf0;font-size:13px;font-weight:600}
+.stream-upload-form select,.stream-upload-form input[type=file]{width:100%;min-width:0;padding:11px 12px;border:1px solid #ffffff25;border-radius:9px;background:#0a0d14;color:#f5f6f8;font:500 13px "DM Sans",sans-serif}
+.stream-upload-form input[type=file]{padding:8px}
+.stream-upload-form small{color:#9299a9;font-size:11px;line-height:1.5;font-weight:400}
+.stream-upload-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
+#stream-upload-progress{grid-column:1/-1;width:100%;height:9px;border:0;border-radius:10px;overflow:hidden;accent-color:#e94a55}
+#stream-upload-status{grid-column:1/-1;margin:0;color:#b8bdc9;font-size:12px;min-height:18px;line-height:1.5}
+#stream-upload-button:disabled{opacity:.6;cursor:wait}
+@media(max-width:680px){.stream-upload-form{grid-template-columns:1fr}.stream-upload-actions{flex-direction:column}.stream-upload-actions .btn{width:100%}.stream-panel-heading{flex-direction:column}}
