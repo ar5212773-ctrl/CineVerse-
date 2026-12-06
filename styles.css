@@ -53,3 +53,5 @@ main>[data-page][hidden]{display:none!important}
 .namaste-welcome b{font:700 20px Outfit;margin:3px 0}
 .namaste-welcome em{font-size:11px;color:#a8abba;font-style:normal}
 @media(max-width:850px){.premium-plan-grid{grid-template-columns:1fr}.profile-edit-form{grid-template-columns:1fr}.avatar-option{width:62px;height:62px}.navbar{align-items:flex-start}.main-nav{overflow-x:auto;max-width:100%}}
+
+main>[data-page].page-inactive{display:none!important}
