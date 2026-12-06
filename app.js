@@ -36,7 +36,7 @@ function setView(view){
  state.view=view;
  if(["movies","series","shorts","anime","kids","watchlist","categories"].includes(view)){state.activeGenre="all";renderGenreFilters();renderMovies()}
  const page=["movies","series","shorts","anime","kids","watchlist","categories"].includes(view)?"catalog":view;
- document.querySelectorAll("main > [data-page]").forEach(section=>{section.hidden=section.dataset.page!==page||(section.id==="owner-panel"&&!state.isOwner)});
+ document.querySelectorAll("main > [data-page]").forEach(section=>{const active=section.dataset.page===page;section.classList.toggle("page-inactive",!active);if(active&&section.id!=="owner-panel"&&section.id!=="continue-section")section.hidden=false});
  document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  window.scrollTo({top:0,behavior:"smooth"});
  if(view==="profiles")renderProfiles();
@@ -101,7 +101,7 @@ async function loadPlaybackData(){
 function renderPlaybackRails(){
  const cp=$("continue-grid"),hp=$("history-grid");
  const rows=state.progress.filter(r=>r.movie_id&&r.position_seconds>0&&r.duration_seconds>0&&r.position_seconds<r.duration_seconds);
- $("continue-section").hidden=!rows.length;$("history-section").hidden=!state.history.length;
+ $("continue-section").hidden=!rows.length;$("history-section").hidden=false;
  cp.innerHTML=rows.map(r=>{const m=state.movies.find(x=>x.id===r.movie_id);if(!m)return "";const pct=Math.min(100,Math.round(r.position_seconds/r.duration_seconds*100));return '<article class="continue-card" data-resume="'+m.id+'">'+(m.poster_url?'<img src="'+esc(m.poster_url)+'" alt="">':'<div class="poster-placeholder">CV</div>')+'<h3>'+esc(m.title)+'</h3><div class="progress-track"><span style="width:'+pct+'%"></span></div></article>'}).join("");
  hp.innerHTML=state.history.map(r=>{const m=state.movies.find(x=>x.id===r.movie_id);if(!m)return "";return '<article class="continue-card" data-resume="'+m.id+'">'+(m.poster_url?'<img src="'+esc(m.poster_url)+'" alt="">':'<div class="poster-placeholder">CV</div>')+'<h3>'+esc(m.title)+'</h3></article>'}).join("");
  document.querySelectorAll("[data-resume]").forEach(el=>el.addEventListener("click",()=>{const m=state.movies.find(x=>x.id===el.dataset.resume);if(m)startMovie(m,true)}));
