@@ -13,7 +13,7 @@
 <div class="page-glow"></div>
 <header class="navbar">
  <a class="brand" href="#" aria-label="CineVerse home"><span class="brand-icon">C</span><span>CINE<span>VERSE</span></span></a>
- <nav class="main-nav" aria-label="Main navigation"><button class="nav-link active" data-view="home">Home</button><button class="nav-link" data-view="movies">Movies</button><button class="nav-link" data-view="series">Series</button><button class="nav-link" data-view="watchlist">My List</button><button class="nav-link" data-view="history">History</button><button class="nav-link" data-view="categories">Categories</button><button class="nav-link" data-view="premium">Premium</button><button class="nav-link" data-view="profiles">Profiles</button></nav>
+ <nav class="main-nav" aria-label="Main navigation"><button class="nav-link active" data-view="home">Home</button><button class="nav-link" data-view="movies">Movies</button><button class="nav-link" data-view="series">Series</button><button class="nav-link" data-view="shorts">Shorts</button><button class="nav-link" data-view="anime">Anime</button><button class="nav-link" data-view="kids">Kids</button><button class="nav-link" data-view="watchlist">My List</button><button class="nav-link" data-view="history">History</button><button class="nav-link" data-view="categories">Categories</button><button class="nav-link" data-view="premium">Premium</button><button class="nav-link" data-view="profiles">Profiles</button></nav>
  <div class="nav-actions"><label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Search titles..." aria-label="Search movies and series"><kbd>/</kbd></label><button class="avatar-btn" id="account-btn" aria-label="Account">G</button><button class="sign-in-link" id="open-auth">Sign in</button></div>
 </header>
 <main>
@@ -42,7 +42,7 @@
   <form id="movie-form" class="movie-form">
    <label>Movie / series title<input name="title" required maxlength="120" placeholder="e.g. The Last Horizon"></label>
    <label>URL slug<input name="slug" required maxlength="140" placeholder="the-last-horizon"></label>
-   <label>Type<select name="content_type"><option value="movie">Movie</option><option value="series">Series</option></select></label>
+   <label>Type<select name="content_type"><option value="movie">Movie</option><option value="series">Series</option><option value="short">Short / Micro show</option></select></label>
    <label>Release date<input name="release_date" type="date"></label>
    <label>Runtime (minutes)<input name="runtime_minutes" type="number" min="1" placeholder="120"></label>
    <label>Age rating<input name="age_rating" maxlength="20" placeholder="U/A 13+"></label>
