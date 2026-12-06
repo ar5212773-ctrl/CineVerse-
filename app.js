@@ -65,6 +65,7 @@ state.reminderIds=new Set();
 state.progress=[];
 state.history=[];
 state.viewerProfiles=[];
+const profileAvatars=[["star","🌟"],["comet","☄️"],["fox","🦊"],["panda","🐼"],["lion","🦁"],["owl","🦉"],["robot","🤖"],["rocket","🚀"],["cat","🐱"],["bear","🐻"],["unicorn","🦄"],["moon","🌙"]];
 async function loadViewerProfiles(){
  if(!state.user)return;
  const {data,error}=await db.from("viewer_profiles").select("id,name,avatar_key,is_kids").eq("user_id",state.user.id).order("created_at");
@@ -76,9 +77,18 @@ async function loadViewerProfiles(){
 }
 function renderProfiles(){
  const section=$("profiles-section"),list=$("profile-list");if(!state.user){section.hidden=true;return}
- section.hidden=false;list.innerHTML=state.viewerProfiles.map(p=>'<button class="profile-chip '+(p.id===state.currentProfile?'active':'')+'" data-profile="'+p.id+'"><span class="profile-avatar">'+esc(p.name.slice(0,1).toUpperCase())+'</span><b>'+esc(p.name)+'</b></button>').join("")||'<p class="catalog-status">Create your first viewer profile.</p>';
- list.querySelectorAll("[data-profile]").forEach(b=>b.addEventListener("click",()=>{state.currentProfile=b.dataset.profile;renderProfiles();loadPlaybackData()}));
+ section.hidden=false;list.innerHTML=state.viewerProfiles.map(p=>{const a=profileAvatars.find(x=>x[0]===p.avatar_key)?.[1]||"🙂";return '<button class="profile-chip '+(p.id===state.currentProfile?'active':'')+'" data-profile="'+p.id+'"><span class="profile-avatar">'+a+'</span><b>'+esc(p.name)+'</b></button>'}).join("")||'<p class="catalog-status">Create your first viewer profile.</p>';
+ list.querySelectorAll("[data-profile]").forEach(b=>b.addEventListener("click",()=>{state.currentProfile=b.dataset.profile;renderProfiles();loadPlaybackData();renderProfileEditor()}));
+ renderProfileEditor();
 }
+function renderProfileEditor(){
+ const p=state.viewerProfiles.find(x=>x.id===state.currentProfile);if(!p)return;
+ $("profile-edit-name").value=p.name;$("profile-kids").checked=!!p.is_kids;$("profile-edit-title").textContent="Edit "+p.name;
+ $("avatar-picker").innerHTML=profileAvatars.map(([key,emoji])=>'<button type="button" class="avatar-option '+(p.avatar_key===key?'selected':'')+'" data-avatar="'+key+'" aria-label="Choose '+key+' avatar">'+emoji+'</button>').join("");
+ $("avatar-picker").querySelectorAll("[data-avatar]").forEach(b=>b.addEventListener("click",()=>{$("avatar-picker").querySelectorAll(".avatar-option").forEach(x=>x.classList.toggle("selected",x===b));$("avatar-picker").dataset.selected=b.dataset.avatar}));
+ $("avatar-picker").dataset.selected=p.avatar_key||"star";
+}
+$("profile-edit-form").addEventListener("submit",async e=>{e.preventDefault();const p=state.viewerProfiles.find(x=>x.id===state.currentProfile);if(!p||!state.user)return;const name=$("profile-edit-name").value.trim();if(!name){$("profile-edit-status").textContent="Enter a profile name.";return}const avatar_key=$("avatar-picker").dataset.selected||p.avatar_key||"star";const is_kids=$("profile-kids").checked;const {error}=await db.from("viewer_profiles").update({name,avatar_key,is_kids,updated_at:new Date().toISOString()}).eq("id",p.id).eq("user_id",state.user.id);if(error){$("profile-edit-status").textContent=error.message;return}p.name=name;p.avatar_key=avatar_key;p.is_kids=is_kids;$("profile-edit-status").textContent="Profile saved successfully.";renderProfiles();toast("Profile updated")});
 $("profile-form").addEventListener("submit",async e=>{e.preventDefault();if(!state.user)return;const name=new FormData(e.currentTarget).get("name").trim();const {data,error}=await db.from("viewer_profiles").insert({user_id:state.user.id,name}).select("id").single();if(error){toast(error.message);return}state.currentProfile=data.id;e.currentTarget.reset();await loadViewerProfiles();toast("Profile created")});
 async function loadPlaybackData(){
  if(!state.user)return;
