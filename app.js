@@ -16,14 +16,14 @@ $("open-auth").addEventListener("click",async()=>{if(state.user){const {error}=a
 $("reset-password").addEventListener("click",async()=>{const email=$("email").value.trim().toLowerCase();if(!email){setAuthMessage("Enter your email address first.");$("email").focus();return}const b=$("reset-password");b.disabled=true;try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;setAuthMessage("If this email is registered, a password reset link has been sent.",true)}catch(error){setAuthMessage(error.message||"Could not send the reset email.")}finally{b.disabled=false}});
 $("google-btn").addEventListener("click",async()=>{const b=$("google-btn");b.disabled=true;setAuthMessage("Connecting to Google…",true);try{const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname,queryParams:{prompt:"select_account"}}});if(error)throw error}catch(e){setAuthMessage(e.message);b.disabled=false}});
 $("auth-form").addEventListener("submit",async e=>{e.preventDefault();const b=$("submit-btn");b.disabled=true;$("submit-label").textContent=state.authMode==="signup"?"Creating account…":"Signing in…";setAuthMessage("");try{const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(state.authMode==="signup"){const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;setAuthMessage(data.session?"Account created and signed in.":"Check your email to confirm your account, then sign in.",true)}else{const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;setAuthMessage("Signed in successfully.",true)}}catch(e){const message=e?.message||"Sign in failed. Please try again.";setAuthMessage(message.includes("Invalid login credentials")?"Email or password is incorrect. If you used Google before, choose Continue with Google.":message)}finally{b.disabled=false;$("submit-label").textContent=state.authMode==="signup"?"Create account":"Sign in"}});
-function updateAccount(){$("open-auth").hidden=false;$("open-auth").textContent=state.user?"Sign out":"Sign in";$("open-auth").setAttribute("aria-label",state.user?"Sign out":"Sign in");$("owner-panel").hidden=!state.isOwner;$("studio-nav").hidden=!state.isOwner;if(state.isOwner)loadGenresForForm()}
+function updateAccount(){$("open-auth").hidden=false;$("open-auth").textContent=state.user?"Sign out":"Sign in";$("open-auth").setAttribute("aria-label",state.user?"Sign out":"Sign in");$("owner-panel").hidden=!state.isOwner;$("studio-nav").hidden=!state.isOwner;if(state.isOwner){loadGenresForForm();loadStreamUploadTargets()}}
 let greetedUserId=null;
 async function onSession(session){state.session=session;state.user=session?.user||null;state.isOwner=!!state.user&&state.user.email?.toLowerCase()==="ar5212773@gmail.com"&&state.user.app_metadata?.role==="admin"&&state.user.app_metadata?.cineverse_owner===true;updateAccount();if(state.user)await loadWatchlist();else state.watchlist.clear();updateAccount();renderMovies();if(session)closeModal("auth-modal")}
 db.auth.onAuthStateChange((event,session)=>{state.session=session;state.user=session?.user||null;state.isOwner=!!state.user&&state.user.email?.toLowerCase()==="ar5212773@gmail.com"&&state.user.app_metadata?.role==="admin"&&state.user.app_metadata?.cineverse_owner===true;setTimeout(async()=>{updateAccount();if(state.user){await loadWatchlist();await loadViewerProfiles();await loadPlaybackData();await loadTitleReminders();if(state.isOwner)loadSeriesOptions()}else{state.watchlist.clear();state.viewerProfiles=[];state.currentProfile=null;state.reminderIds=new Set()}updateAccount();renderMovies();if(event==="SIGNED_IN"&&state.user){closeModal("auth-modal");if(greetedUserId!==state.user.id){greetedUserId=state.user.id;const displayName=state.user.user_metadata?.full_name||state.user.user_metadata?.name||state.user.email?.split("@")[0]||"CineVerse member";showNamasteWelcome(displayName)}}},0)});
 async function loadTitleReminders(){if(!state.user){state.reminderIds=new Set();return}const {data,error}=await db.from("title_reminders").select("movie_id").eq("user_id",state.user.id);if(error){console.error(error);return}state.reminderIds=new Set((data||[]).map(r=>r.movie_id))}
 async function toggleTitleReminder(movie){if(!state.user){openModal("auth-modal");setAuthMessage("Sign in to set a release reminder.");return}if(state.reminderIds.has(movie.id)){const {error}=await db.from("title_reminders").delete().eq("user_id",state.user.id).eq("movie_id",movie.id);if(error){toast(error.message);return}state.reminderIds.delete(movie.id)}else{const {error}=await db.from("title_reminders").insert({user_id:state.user.id,movie_id:movie.id});if(error){toast(error.message);return}state.reminderIds.add(movie.id)}$("detail-remind").textContent=state.reminderIds.has(movie.id)?"✓ Reminder set":"◷ Remind me";await loadTitleReminders();toast(state.reminderIds.has(movie.id)?"Reminder saved":"Reminder removed")}
 async function loadWatchlist(){const {data,error}=await db.from("watchlist").select("movie_id").eq("user_id",state.user.id);if(error){console.error(error);return}state.watchlist=new Set((data||[]).map(x=>x.movie_id))}
-async function loadCatalog(){ $("catalog-status").textContent="Loading your collection…";const {data,error}=await db.from("movies").select("id,slug,title,synopsis,content_type,release_date,runtime_minutes,age_rating,language,poster_url,backdrop_url,trailer_url,stream_url,playback_type,is_featured,created_at").eq("status","published").order("is_featured",{ascending:false}).order("created_at",{ascending:false});if(error){$("catalog-status").textContent="Could not load the catalog. Please refresh and try again.";console.error(error);return}state.movies=data||[];const ids=state.movies.map(m=>m.id);if(ids.length){const {data:links}=await db.from("movie_genres").select("movie_id,genres(name)").in("movie_id",ids);const byId={};(links||[]).forEach(x=>{if(x.genres?.name)(byId[x.movie_id]??=[]).push(x.genres.name)});state.movies.forEach(m=>m.genreNames=byId[m.id]||[])}renderLanguageFilter();renderCatalogFilters();renderFeaturedRail();renderNewOnRail();renderHindiMoviesRail();$("catalog-count").textContent=state.movies.length;const {data:genres}=await db.from("genres").select("id,name,slug").order("name");state.genres=genres||[];renderGenreFilters();renderMovies()}
+async function loadCatalog(){ $("catalog-status").textContent="Loading your collection…";const {data,error}=await db.from("movies").select("id,slug,title,synopsis,content_type,release_date,runtime_minutes,age_rating,language,poster_url,backdrop_url,trailer_url,stream_url,stream_uid,stream_status,playback_type,is_featured,created_at").eq("status","published").order("is_featured",{ascending:false}).order("created_at",{ascending:false});if(error){$("catalog-status").textContent="Could not load the catalog. Please refresh and try again.";console.error(error);return}state.movies=data||[];const ids=state.movies.map(m=>m.id);if(ids.length){const {data:links}=await db.from("movie_genres").select("movie_id,genres(name)").in("movie_id",ids);const byId={};(links||[]).forEach(x=>{if(x.genres?.name)(byId[x.movie_id]??=[]).push(x.genres.name)});state.movies.forEach(m=>m.genreNames=byId[m.id]||[])}renderLanguageFilter();renderCatalogFilters();renderFeaturedRail();renderNewOnRail();renderHindiMoviesRail();$("catalog-count").textContent=state.movies.length;const {data:genres}=await db.from("genres").select("id,name,slug").order("name");state.genres=genres||[];renderGenreFilters();renderMovies()}
 function renderFeaturedRail(){const rail=$("featured-rail");const featured=state.movies.filter(m=>m.is_featured).slice(0,12);if(!featured.length){$("featured-rail-section").hidden=true;return}$("featured-rail-section").hidden=false;rail.innerHTML=featured.map((m,i)=>`<article class="featured-tile" data-featured-id="${esc(m.id)}" style="animation-delay:${i*55}ms;--tile-image:${m.backdrop_url?`url("${esc(m.backdrop_url)}")`:m.poster_url?`url("${esc(m.poster_url)}")`:"linear-gradient(120deg,#57212c,#161820)"}"><span class="featured-play">▶</span><div class="featured-tile-copy"><small>✦ FEATURED ${m.content_type==="series"?"SERIES":m.content_type==="short"?"SHORT":"MOVIE"}</small><h3>${esc(m.title)}</h3><p>${esc([m.release_date?new Date(m.release_date+"T00:00:00").getFullYear():null,m.language,(m.genreNames||[]).slice(0,2).join(" · ")].filter(Boolean).join(" · "))}</p></div></article>`).join("");rail.querySelectorAll("[data-featured-id]").forEach(card=>card.addEventListener("click",()=>openDetails(card.dataset.featuredId)))}
 function renderGenreFilters(){const row=$("genre-filters");row.innerHTML='<button class="filter-chip '+(state.activeGenre==="all"?"active":"")+'" data-genre="all">All</button>'+state.genres.map(g=>'<button class="filter-chip '+(state.activeGenre===g.name?"active":"")+'" data-genre="'+esc(g.name)+'">'+esc(g.name)+'</button>').join("");row.querySelectorAll("[data-genre]").forEach(b=>b.addEventListener("click",()=>{state.activeGenre=b.dataset.genre;renderGenreFilters();renderMovies()}))}
 function renderCatalogFilters(){const years=[...new Set(state.movies.map(m=>m.release_date?new Date(m.release_date+"T00:00:00").getFullYear():null).filter(Boolean))].sort((a,b)=>b-a);const year=$("year-filter"),selectedYear=year.value;year.innerHTML='<option value="all">All years</option>'+years.map(y=>'<option value="'+y+'">'+y+'</option>').join("");year.value=years.includes(Number(selectedYear))?selectedYear:"all";const ratings=[...new Set(state.movies.map(m=>(m.age_rating||"").toUpperCase()).filter(Boolean))].sort();const rating=$("rating-filter"),selectedRating=rating.value;rating.innerHTML='<option value="all">All ratings</option>'+ratings.map(r=>'<option value="'+esc(r)+'">'+esc(r)+'</option>').join("");rating.value=ratings.includes(selectedRating)?selectedRating:"all"}
@@ -51,7 +51,7 @@ $("explore-btn").addEventListener("click",()=>{setView("movies");$("search-input
 $("search-input").addEventListener("input",e=>{state.search=e.target.value.trim();if(state.search&&!["movies","hindi","series","shorts","anime","kids","watchlist","categories"].includes(state.view))setView("movies");else renderMovies()});
 $("sort-select").addEventListener("change",renderMovies);$("language-filter").addEventListener("change",renderMovies);$("year-filter").addEventListener("change",renderMovies);$("rating-filter").addEventListener("change",renderMovies);$("featured-next").addEventListener("click",()=>$("featured-rail").scrollBy({left:360,behavior:"smooth"}));$("featured-prev").addEventListener("click",()=>$("featured-rail").scrollBy({left:-360,behavior:"smooth"}));$("new-next").addEventListener("click",()=>$("new-on-rail").scrollBy({left:360,behavior:"smooth"}));$("new-prev").addEventListener("click",()=>$("new-on-rail").scrollBy({left:-360,behavior:"smooth"}));$("hindi-next").addEventListener("click",()=>$("hindi-movies-rail").scrollBy({left:360,behavior:"smooth"}));$("hindi-prev").addEventListener("click",()=>$("hindi-movies-rail").scrollBy({left:-360,behavior:"smooth"}));
 async function toggleWatchlist(movie){if(!state.user){openModal("auth-modal");setAuthMessage("Sign in to save titles to your watchlist.");return}if(state.watchlist.has(movie.id)){const {error}=await db.from("watchlist").delete().eq("user_id",state.user.id).eq("movie_id",movie.id);if(error){toast(error.message);return}state.watchlist.delete(movie.id);toast("Removed from My List")}else{const {error}=await db.from("watchlist").insert({user_id:state.user.id,movie_id:movie.id});if(error){toast(error.message);return}state.watchlist.add(movie.id);toast("Added to My List")}$("detail-save").textContent=state.watchlist.has(movie.id)?"✓ In My List":"＋ Add to My List";renderMovies()}
-async function openDetails(id){const movie=state.movies.find(m=>m.id===id);if(!movie)return;state.selectedMovie=movie;let seasonCount=0;if(movie.content_type==="series"){const {data:seasonRows}=await db.from("seasons").select("id").eq("series_id",movie.id).eq("status","published");seasonCount=(seasonRows||[]).length} $("detail-type").textContent=movie.content_type==="series"?"CINEVERSE SERIES":movie.content_type==="short"?"CINEVERSE SHORT":"CINEVERSE MOVIE";$("detail-title").textContent=movie.title;$("detail-meta").textContent=[movie.release_date?new Date(movie.release_date+"T00:00:00").getFullYear():null,movie.age_rating,movie.content_type==="series"?(seasonCount+" Season"+(seasonCount===1?"":"s")):(movie.runtime_minutes?movie.runtime_minutes+" min":null),movie.language,(movie.genreNames||[]).join(" · ")].filter(Boolean).join("  •  ");$("detail-synopsis").textContent=movie.synopsis||"More story details coming soon.";$("detail-backdrop").style.backgroundImage=movie.backdrop_url?'linear-gradient(0deg,#151720,transparent 90%),url("'+movie.backdrop_url.replace(/"/g,"%22")+'")':"linear-gradient(120deg,#49212c,#171820)";$("detail-save").textContent=state.watchlist.has(movie.id)?"✓ In My List":"＋ Add to My List";const upcoming=movie.release_date&&new Date(movie.release_date+"T00:00:00")>new Date();$("detail-remind").hidden=!upcoming;$("detail-remind").textContent=state.reminderIds.has(movie.id)?"✓ Reminder set":"◷ Remind me";$("detail-trailer").hidden=!movie.trailer_url;$("detail-play").hidden=!movie.stream_url;$("detail-play").onclick=()=>startMovie(movie);await loadEpisodes(movie);await loadReviews(movie.id);openModal("detail-modal")}
+async function openDetails(id){const movie=state.movies.find(m=>m.id===id);if(!movie)return;state.selectedMovie=movie;let seasonCount=0;if(movie.content_type==="series"){const {data:seasonRows}=await db.from("seasons").select("id").eq("series_id",movie.id).eq("status","published");seasonCount=(seasonRows||[]).length} $("detail-type").textContent=movie.content_type==="series"?"CINEVERSE SERIES":movie.content_type==="short"?"CINEVERSE SHORT":"CINEVERSE MOVIE";$("detail-title").textContent=movie.title;$("detail-meta").textContent=[movie.release_date?new Date(movie.release_date+"T00:00:00").getFullYear():null,movie.age_rating,movie.content_type==="series"?(seasonCount+" Season"+(seasonCount===1?"":"s")):(movie.runtime_minutes?movie.runtime_minutes+" min":null),movie.language,(movie.genreNames||[]).join(" · ")].filter(Boolean).join("  •  ");$("detail-synopsis").textContent=movie.synopsis||"More story details coming soon.";$("detail-backdrop").style.backgroundImage=movie.backdrop_url?'linear-gradient(0deg,#151720,transparent 90%),url("'+movie.backdrop_url.replace(/"/g,"%22")+'")':"linear-gradient(120deg,#49212c,#171820)";$("detail-save").textContent=state.watchlist.has(movie.id)?"✓ In My List":"＋ Add to My List";const upcoming=movie.release_date&&new Date(movie.release_date+"T00:00:00")>new Date();$("detail-remind").hidden=!upcoming;$("detail-remind").textContent=state.reminderIds.has(movie.id)?"✓ Reminder set":"◷ Remind me";$("detail-trailer").hidden=!movie.trailer_url;$("detail-play").hidden=!(movie.stream_url||(movie.stream_uid&&movie.stream_status==="ready"));$("detail-play").onclick=()=>startMovie(movie);await loadEpisodes(movie);await loadReviews(movie.id);openModal("detail-modal")}
 $("detail-save").addEventListener("click",()=>state.selectedMovie&&toggleWatchlist(state.selectedMovie));
 $("detail-remind").addEventListener("click",()=>state.selectedMovie&&toggleTitleReminder(state.selectedMovie));
 $("detail-trailer").addEventListener("click",()=>{if(!state.selectedMovie?.trailer_url)return;window.open(state.selectedMovie.trailer_url,"_blank","noopener,noreferrer")});
@@ -90,6 +90,56 @@ function renderProfileEditor(){
  $("avatar-picker").dataset.selected=p.avatar_key||"star";
 }
 $("profile-edit-form").addEventListener("submit",async e=>{e.preventDefault();const p=state.viewerProfiles.find(x=>x.id===state.currentProfile);if(!p||!state.user)return;const name=$("profile-edit-name").value.trim();if(!name){$("profile-edit-status").textContent="Enter a profile name.";return}const avatar_key=$("avatar-picker").dataset.selected||p.avatar_key||"star";const is_kids=$("profile-kids").checked;const {error}=await db.from("viewer_profiles").update({name,avatar_key,is_kids,updated_at:new Date().toISOString()}).eq("id",p.id).eq("user_id",state.user.id);if(error){$("profile-edit-status").textContent=error.message;return}p.name=name;p.avatar_key=avatar_key;p.is_kids=is_kids;$("profile-edit-status").textContent="Profile saved successfully.";renderProfiles();toast("Profile updated")});
+async function loadStreamUploadTargets(){
+ const select=$("stream-target");if(!select||!state.isOwner)return;
+ const [moviesResult,seasonsResult,episodesResult]=await Promise.all([
+  db.from("movies").select("id,title,content_type,stream_status").order("title"),
+  db.from("seasons").select("id,series_id,season_number"),
+  db.from("episodes").select("id,title,season_id,stream_status").order("episode_number")
+ ]);
+ if(moviesResult.error||seasonsResult.error||episodesResult.error){$("stream-upload-status").textContent="Could not load upload targets. Check owner permissions.";return}
+ const seasons=new Map((seasonsResult.data||[]).map(s=>[s.id,s]));
+ const seriesMap=new Map((moviesResult.data||[]).map(m=>[m.id,m.title]));
+ const movieOptions=(moviesResult.data||[]).map(m=>'<option value="movie:'+m.id+'">Movie · '+esc(m.title)+' ['+esc(m.stream_status||"not_uploaded")+']</option>');
+ const episodeOptions=(episodesResult.data||[]).map(ep=>{const season=seasons.get(ep.season_id),series=season?seriesMap.get(season.series_id):"Series";return '<option value="episode:'+ep.id+'">Episode · '+esc(series||"Series")+' S'+(season?.season_number||"?")+' · '+esc(ep.title)+' ['+esc(ep.stream_status||"not_uploaded")+']</option>'});
+ select.innerHTML='<option value="">Choose movie or episode…</option><optgroup label="Movies / Shorts">'+movieOptions.join("")+'</optgroup><optgroup label="Series Episodes">'+episodeOptions.join("")+'</optgroup>';
+}
+async function cloudflareSyncSelected(){
+ const value=$("stream-target").value;if(!value){$("stream-upload-status").textContent="Choose a movie or episode first.";return}
+ const [targetType,targetId]=value.split(":");
+ $("stream-upload-status").textContent="Checking Cloudflare encoding status…";
+ const {data,error}=await db.functions.invoke("cloudflare-stream",{body:{action:"sync-status",targetType,targetId}});
+ if(error||data?.error){$("stream-upload-status").textContent=error?.message||data.error;return}
+ $("stream-upload-status").textContent=data.streamStatus==="ready"?"Video is ready to stream in CineVerse.":data.streamStatus==="error"?"Cloudflare reported a processing error: "+(data.errorReason||"No reason returned."):"Upload is stored; Cloudflare is still encoding the video.";
+ await loadStreamUploadTargets();await loadCatalog();
+}
+$("stream-status-check").addEventListener("click",cloudflareSyncSelected);
+$("stream-upload-form").addEventListener("submit",async e=>{
+ e.preventDefault();if(!state.isOwner||!state.user){toast("Owner access required.");return}
+ const value=$("stream-target").value,file=$("stream-file").files?.[0];
+ if(!value||!file){$("stream-upload-status").textContent="Choose a title and a video file.";return}
+ if(!file.type.startsWith("video/")){$("stream-upload-status").textContent="Select a valid video file.";return}
+ if(file.size>=30*1024**3){$("stream-upload-status").textContent="Cloudflare Stream accepts files smaller than 30 GB.";return}
+ const [targetType,targetId]=value.split(":");
+ const button=$("stream-upload-button");button.disabled=true;$("stream-upload-progress").value=0;
+ $("stream-upload-status").textContent="Creating a secure one-time upload URL…";
+ try{
+  const {data,error}=await db.functions.invoke("cloudflare-stream",{body:{action:"create-upload",targetType,targetId,fileSize:file.size,fileName:file.name,maxDurationSeconds:14400}});
+  if(error||!data?.uploadUrl)throw new Error(error?.message||data?.error||"Could not start Cloudflare upload.");
+  $("stream-upload-status").textContent="Connecting to Cloudflare resumable upload…";
+  const tusModule=await import("https://esm.sh/tus-js-client@4.3.1");
+  const Upload=tusModule.Upload||tusModule.default?.Upload;
+  if(!Upload)throw new Error("Resumable upload client could not be loaded. Refresh and try again.");
+  const uploader=new Upload(file,{
+   uploadUrl:data.uploadUrl,chunkSize:data.maxChunkSize||50*1024*1024,retryDelays:[0,3000,5000,10000,20000],
+   metadata:{name:file.name,filetype:file.type||"application/octet-stream"},
+   onError(error){$("stream-upload-status").textContent="Upload failed: "+error.message;button.disabled=false},
+   onProgress(uploaded,total){const pct=Math.floor(uploaded/total*100);$("stream-upload-progress").value=pct;$("stream-upload-status").textContent="Uploading to Cloudflare: "+pct+"%"},
+   onSuccess:async()=>{$("stream-upload-progress").value=100;$("stream-upload-status").textContent="Upload complete. Cloudflare is encoding the video…";button.disabled=false;await loadStreamUploadTargets();await cloudflareSyncSelected()}
+  });
+  uploader.start();
+ }catch(error){$("stream-upload-status").textContent=error.message||"Upload could not be started.";button.disabled=false}
+});
 $("profile-form").addEventListener("submit",async e=>{e.preventDefault();if(!state.user)return;const name=new FormData(e.currentTarget).get("name").trim();const {data,error}=await db.from("viewer_profiles").insert({user_id:state.user.id,name}).select("id").single();if(error){toast(error.message);return}state.currentProfile=data.id;e.currentTarget.reset();await loadViewerProfiles();toast("Profile created")});
 async function loadPlaybackData(){
  if(!state.user)return;
@@ -182,11 +232,18 @@ function attachStream(url,type){
  video.src=url;
 }
 async function startMovie(movie,resume=false){
- if(!movie.stream_url){toast("This title is not playable yet. The owner must add an authorized stream.");return}
+ let streamUrl=movie.stream_url,streamType=movie.playback_type;
+ if(movie.stream_uid){
+  if(movie.stream_status!=="ready"){toast("This movie is still being encoded by Cloudflare. Try again shortly.");return}
+  const {data,error}=await db.functions.invoke("cloudflare-stream",{body:{action:"playback",targetType:"movie",targetId:movie.id}});
+  if(error||!data?.playbackUrl){toast(error?.message||data?.error||"Could not create a secure playback session.");return}
+  streamUrl=data.playbackUrl;streamType="hls";
+ }
+ if(!streamUrl){toast("This title has no playable video yet. The owner needs to upload it in Studio.");return}
  const canTrack=!!state.user;
  activePlayback=canTrack?{movie_id:movie.id,episode_id:null}:null;
  $("player-modal").classList.toggle("is-short",movie.content_type==="short");
- $("player-caption").textContent=movie.title;attachStream(movie.stream_url,movie.playback_type);openModal("player-modal");
+ $("player-caption").textContent=movie.title;attachStream(streamUrl,streamType);openModal("player-modal");
  const prior=canTrack&&resume?state.progress.find(x=>x.movie_id===movie.id):null;
  const video=$("cine-player");
  video.onloadedmetadata=()=>{if(prior?.position_seconds)video.currentTime=prior.position_seconds;video.play().catch(()=>{})};
@@ -214,17 +271,24 @@ async function loadEpisodes(movie){
  const {data:seasons,error}=await db.from("seasons").select("id,season_number,title").eq("series_id",movie.id).eq("status","published").order("season_number");
  if(error)return;
  for(const season of seasons||[]){
-  const {data:episodes}=await db.from("episodes").select("id,episode_number,title,synopsis,video_url,playback_type,runtime_minutes").eq("season_id",season.id).eq("status","published").order("episode_number");
+  const {data:episodes}=await db.from("episodes").select("id,episode_number,title,synopsis,video_url,stream_uid,stream_status,playback_type,runtime_minutes").eq("season_id",season.id).eq("status","published").order("episode_number");
   const block=document.createElement("div");block.innerHTML='<h3>'+esc(season.title||('Season '+season.season_number))+'</h3>'+((episodes||[]).map(ep=>'<div class="episode-row"><span>Episode '+ep.episode_number+' · '+esc(ep.title)+'</span><button data-episode="'+ep.id+'">▶ Play</button></div>').join("")||'<p class="catalog-status">Episodes coming soon.</p>');
   list.appendChild(block);
   block.querySelectorAll("[data-episode]").forEach(btn=>btn.addEventListener("click",()=>{const ep=episodes.find(x=>x.id===btn.dataset.episode);if(ep)startEpisode(movie,ep)}));
  }
 }
 async function startEpisode(movie,episode){
- if(!episode.video_url){toast("This episode is not playable yet.");return}
+ let streamUrl=episode.video_url,streamType=episode.playback_type;
+ if(episode.stream_uid){
+  if(episode.stream_status!=="ready"){toast("This episode is still being encoded by Cloudflare. Try again shortly.");return}
+  const {data,error}=await db.functions.invoke("cloudflare-stream",{body:{action:"playback",targetType:"episode",targetId:episode.id}});
+  if(error||!data?.playbackUrl){toast(error?.message||data?.error||"Could not create a secure playback session.");return}
+  streamUrl=data.playbackUrl;streamType="hls";
+ }
+ if(!streamUrl){toast("This episode has no playable video yet.");return}
  const canTrack=!!state.user;
  activePlayback=canTrack?{movie_id:null,episode_id:episode.id}:null;
- $("player-modal").classList.remove("is-short");$("player-caption").textContent=movie.title+" · "+episode.title;attachStream(episode.video_url,episode.playback_type);openModal("player-modal");
+ $("player-modal").classList.remove("is-short");$("player-caption").textContent=movie.title+" · "+episode.title;attachStream(streamUrl,streamType);openModal("player-modal");
  const video=$("cine-player");video.onloadedmetadata=()=>{if(!activeHls)video.play().catch(()=>{})};
  clearInterval(progressTimer);
  if(canTrack){
