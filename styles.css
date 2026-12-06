@@ -10,3 +10,5 @@
 
 .reminders-box{margin-top:26px;padding:18px 20px;border:1px solid #ffffff16;border-radius:10px;background:#12151d}.reminders-box h3{font:700 17px Outfit;margin:0 0 12px}.reminder-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #ffffff12;font-size:12px}.reminder-item button{border:0;background:#282d39;color:#f3b1b7;border-radius:4px;padding:6px 9px;cursor:pointer}.reminders-list>p{color:#a4a8b3;font-size:12px}.catalog-controls select{max-width:145px}
 @media(max-width:760px){.catalog-controls{flex-wrap:wrap}.catalog-controls select{max-width:48%;min-width:115px}}
+
+.player-modal.is-short .player-shell{width:min(520px,94vw)}.player-modal.is-short .player-shell video{max-height:78vh;aspect-ratio:9/16;object-fit:contain}
